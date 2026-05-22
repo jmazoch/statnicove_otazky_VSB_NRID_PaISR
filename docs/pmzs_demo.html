@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>PMZS Demonstrátor — Ot. 8–14 | VŠB-TUO</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<style>
+body{font-family:'Segoe UI',sans-serif;background:#f1f5f9;overflow:hidden}
+.tab-btn{padding:7px 11px;font-weight:700;font-size:.72rem;cursor:pointer;border-bottom:3px solid transparent;transition:all .15s;white-space:nowrap;color:#64748b}
+.tab-btn.active{border-bottom-color:#2563eb;color:#1d4ed8;background:#eff6ff}
+.tab-btn:hover:not(.active){background:#f8fafc;color:#374151}
+::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px}
+.lbl{display:flex;justify-content:space-between;font-size:.68rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
+.sbox{background:white;border-radius:10px;border:1px solid #e2e8f0;padding:11px;margin-bottom:7px}
+.tbox{background:#f0f9ff;border-radius:8px;border:1px solid #bae6fd;padding:9px;margin-bottom:7px;font-size:.71rem}
+.tbox-amber{background:#fffbeb;border:1px solid #fde68a}
+.tbadge{display:inline-block;padding:1px 7px;border-radius:8px;font-size:.62rem;font-weight:800;letter-spacing:.04em}
+.b-blue{background:#dbeafe;color:#1d4ed8}.b-green{background:#dcfce7;color:#15803d}
+.b-amber{background:#fef3c7;color:#b45309}.b-red{background:#fee2e2;color:#b91c1c}.b-purple{background:#f3e8ff;color:#7c3aed}
+.tbtn{padding:3px 9px;border:1px solid #cbd5e1;border-radius:6px;font-size:.72rem;font-weight:700;cursor:pointer;background:white;color:#64748b;transition:all .1s}
+.tbtn.on{background:#2563eb;color:white;border-color:#2563eb}
+select{border:1px solid #cbd5e1;border-radius:6px;padding:3px 7px;font-size:.78rem;background:white;width:100%}
+input[type=range]{width:100%;cursor:pointer;height:4px;margin:3px 0}
+input[type=number]{border:1px solid #cbd5e1;border-radius:5px;padding:2px 5px;font-size:.72rem;width:58px;text-align:right;background:white}
+.warn{color:#dc2626;font-size:.68rem;font-weight:700}
+</style>
+</head>
+<body class="h-screen flex flex-col">
+<div id="root" class="h-full flex flex-col"></div>
+<script type="text/babel">
+const {useState,useEffect,useRef}=React;
+
+// ── HELPERS ──────────────────────────────────────────────────────────────────
+const Tex=({math,block=false})=>{
+  try{const h=katex.renderToString(math,{throwOnError:false,displayMode:block});
+    return block?<div className="text-center my-1" dangerouslySetInnerHTML={{__html:h}}/>:<span dangerouslySetInnerHTML={{__html:h}}/>}
+  catch{return <span>{math}</span>}
+};
+
+function computeFFT(re,im){
+  const n=re.length;
+  for(let i=0,j=0;i<n;i++){
+    if(j>i){[re[i],re[j]]=[re[j],re[i]];[im[i],im[j]]=[im[j],im[i]];}
+    let m=n>>1;while(m>=1&&j>=m){j-=m;m>>=1;}j+=m;
+  }
+  for(let s=2;s<=n;s*=2){
+    const h=s/2,st=n/s;
+    for(let i=0;i<n;i+=s)for(let j=i,k=0;j<i+h;j++,k+=st){
+      const a=-2*Math.PI*k/n,wr=Math.cos(a),wi=Math.sin(a);
+      const tr=re[j+h]*wr-im[j+h]*wi,ti=re[j+h]*wi+im[j+h]*wr;
+      re[j+h]=re[j]-tr;im[j+h]=im[j]-ti;re[j]+=tr;im[j]+=ti;
+    }
+  }
+}
+
+function nextPow2(n){let p=1;while(p<n)p*=2;return p;}
+
+function computeSpectrum(sig,fs){
+  const N=sig.length;
+  const re=Float64Array.from(sig),im=new Float64Array(N);
+  computeFFT(re,im);
+  const freqs=[],mags=[],phases=[],powers=[];
+  for(let k=0;k<=N/2;k++){
+    freqs.push(k*fs/N);
+    let mag=Math.sqrt(re[k]*re[k]+im[k]*im[k])/N;
+    if(k>0&&k<N/2)mag*=2;
+    mags.push(mag);
+    powers.push(10*Math.log10(mag*mag+1e-14));
+    phases.push(mag>1e-5?Math.atan2(im[k],re[k]):null);
+  }
+  return{freqs,mags,phases,powers,re,im};
+}
+
+function makeWindow(N,type){
+  const w=new Float64Array(N);let gain=0;
+  for(let i=0;i<N;i++){
+    const z=2*Math.PI*i/(N-1);
+    switch(type){
+      case'rect':w[i]=1;break;
+      case'hann':w[i]=.5*(1-Math.cos(z));break;
+      case'hamming':w[i]=.54-.46*Math.cos(z);break;
+      case'flattop':w[i]=.2155-.4166*Math.cos(z)+.2772*Math.cos(2*z)-.0835*Math.cos(3*z);break;
+      case'bartlett':w[i]=1-Math.abs((2*i-(N-1))/(N-1));break;
+    }
+    gain+=w[i];
+  }
+  return[w,gain/N];
+}
+
+const stemXY=(xs,ys)=>{const sx=[],sy=[];for(let i=0;i<xs.length;i++){if(ys[i]===null||ys[i]===undefined)continue;sx.push(xs[i],xs[i],null);sy.push(0,ys[i],null);}return{sx,sy};};
+
+const stemTrace=(x,y,col,name)=>{
+  const{sx,sy}=stemXY(x,y);
+  return[
+    {x:sx,y:sy,mode:'lines',line:{color:col,width:1.5},showlegend:false,hoverinfo:'none'},
+    {x,y,mode:'markers',marker:{color:col,size:5},name,hovertemplate:'%{x:.2f}, %{y:.4f}<extra></extra>'}
+  ];
+};
+
+const mkL=(title,xl='f [Hz]',yl='')=>({
+  title:{text:title,font:{size:11,color:'#374151'},x:.02,xanchor:'left'},
+  margin:{t:28,b:38,l:46,r:10},
+  xaxis:{title:{text:xl,font:{size:9,color:'#6b7280'},standoff:3},tickfont:{size:8,color:'#6b7280'},gridcolor:'#f1f5f9',zerolinecolor:'#e2e8f0'},
+  yaxis:{title:{text:yl,font:{size:9,color:'#6b7280'},standoff:3},tickfont:{size:8,color:'#6b7280'},gridcolor:'#f1f5f9',zerolinecolor:'#e2e8f0'},
+  paper_bgcolor:'white',plot_bgcolor:'white',
+  showlegend:true,legend:{font:{size:8},x:.98,xanchor:'right',y:.98,bgcolor:'rgba(255,255,255,.8)'},
+});
+const CFG={displayModeBar:false,responsive:true};
+
+// ── UI COMPONENTS ─────────────────────────────────────────────────────────────
+const Sl=({label,val,set,min,max,step,col='#2563eb',unit=''})=>(
+  <div className="mb-2">
+    <div className="lbl"><span>{label}</span><span className="font-mono text-slate-700">{typeof val==='number'?(val%1===0?val:val.toFixed(2)):val}{unit}</span></div>
+    <input type="range" min={min} max={max} step={step} value={val} onChange={e=>set(+e.target.value)} style={{accentColor:col}}/>
+  </div>
+);
+const TBtn=({label,active,onClick})=><button className={`tbtn ${active?'on':''}`} onClick={onClick}>{label}</button>;
+const Row=({children})=><div className="flex gap-1 mb-2">{children}</div>;
+const Hdr=({q,title,badge,color='b-blue'})=>(
+  <div className="flex justify-between items-center mb-2">
+    <span className="text-xs font-bold text-slate-500 uppercase tracking-wide">Ot. {q} — {title}</span>
+    <span className={`tbadge ${color}`}>{badge}</span>
+  </div>
+);
+const DiscToggle=({disc,setDisc})=>(
+  <Row><TBtn label="Spojitý" active={!disc} onClick={()=>setDisc(false)}/><TBtn label="Diskrétní" active={disc} onClick={()=>setDisc(true)}/></Row>
+);
+const Grid4=({r1,r2,r3,r4})=>(
+  <div className="flex-1 p-2 grid grid-cols-2 gap-2 overflow-hidden min-h-0">
+    <div ref={r1} className="bg-white rounded-lg border border-slate-200 min-h-0"/>
+    <div ref={r2} className="bg-white rounded-lg border border-slate-200 min-h-0"/>
+    <div ref={r3} className="bg-white rounded-lg border border-slate-200 min-h-0"/>
+    <div ref={r4} className="bg-white rounded-lg border border-slate-200 min-h-0"/>
+  </div>
+);
+
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// OT. 8 — VÁHOVÉ OKENNÍ FUNKCE (Tab 1)
+// ═══════════════════════════════════════════════════════════════════════════════
+const Page1=()=>{
+  const[disc,setDisc]=useState(true);
+  const[A1,setA1]=useState(1.0);const[f1,setF1]=useState(50);
+  const[A2,setA2]=useState(0.5);const[f2,setF2]=useState(55);
+  const[phi,setPhi]=useState(0);const[noise,setNoise]=useState(0.15);
+  const[fs,setFs]=useState(1000);const[N,setN]=useState(256);
+  const[win,setWin]=useState('hann');const[ovlp,setOvlp]=useState(50);
+  const r1=useRef(),r2=useRef(),r3=useRef(),r4=useRef();
+
+  useEffect(()=>{
+    if(!r1.current)return;
+    const NTOT=2048,phiR=phi*Math.PI/180;
+    const t=new Float64Array(NTOT),s=new Float64Array(NTOT);
+    for(let n=0;n<NTOT;n++){t[n]=n/fs;s[n]=A1*Math.cos(2*Math.PI*f1*n/fs+phiR)+A2*Math.cos(2*Math.PI*f2*n/fs)+noise*(Math.random()-.5);}
+
+    const[wArr,wGain]=makeWindow(N,win);
+    const sO=new Float64Array(N),sW=new Float64Array(N);
+    for(let i=0;i<N;i++){sO[i]=s[i];sW[i]=s[i]*wArr[i];}
+
+    const xT=disc?Array.from({length:N},(_,i)=>i):Array.from(t).slice(0,N);
+    const xl=disc?'n [vzorky]':'t [s]';
+
+    // Plot 1: time domain
+    const{sx:os,sy:oy}=stemXY(xT,Array.from(sO));
+    const{sx:ws,sy:wy}=stemXY(xT,Array.from(sW));
+    const wLin=Array.from(wArr);
+    const t1=disc?[
+      {x:os,y:oy,mode:'lines',line:{color:'#94a3b8',width:1},showlegend:false},
+      {x:xT,y:Array.from(sO),mode:'markers',marker:{color:'#94a3b8',size:3},name:'w[n]'},
+      {x:ws,y:wy,mode:'lines',line:{color:'#2563eb',width:1},showlegend:false},
+      {x:xT,y:Array.from(sW),mode:'markers',marker:{color:'#2563eb',size:3},name:'wA[n]'},
+      {x:xT,y:wLin,mode:'lines',line:{color:'#16a34a',width:1.5,dash:'dash'},name:'wO[n]',yaxis:'y2'}
+    ]:[
+      {x:xT,y:Array.from(sO),mode:'lines',line:{color:'#94a3b8',width:1.5},name:'w(t)'},
+      {x:xT,y:Array.from(sW),mode:'lines',line:{color:'#2563eb',width:2},name:'wA(t)'},
+      {x:xT,y:wLin,mode:'lines',line:{color:'#16a34a',width:1.5,dash:'dash'},name:'wO(t)',yaxis:'y2'}
+    ];
+    Plotly.react(r1.current,t1,{...mkL('Časová oblast — signál + okno',xl,'Amplituda'),
+      yaxis2:{overlaying:'y',side:'right',title:{text:'wO',font:{size:8}},tickfont:{size:8},range:[0,1.6]}},CFG);
+
+    // Plot 2: window shape stem
+    const{sx:wsx,sy:wsy}=stemXY(xT,wLin);
+    Plotly.react(r2.current,[
+      {x:wsx,y:wsy,mode:'lines',line:{color:'#16a34a',width:1.5},showlegend:false},
+      {x:xT,y:wLin,mode:'markers',marker:{color:'#16a34a',size:4},name:`wO[n] — ${win}`}
+    ],mkL(`Tvar okna: ${win.charAt(0).toUpperCase()+win.slice(1)}`,xl,'wO[n]'),CFG);
+
+    // Plot 3: magnitude spectrum before/after window
+    const spO=computeSpectrum(sO,fs),spW=computeSpectrum(sW,fs);
+    const fcut=Math.min(spW.freqs.length,Math.floor(f2*3/fs*N)+5);
+    Plotly.react(r3.current,[
+      ...stemTrace(spO.freqs.slice(0,fcut),spO.mags.slice(0,fcut),'#94a3b8','Bez okna'),
+      ...stemTrace(spW.freqs.slice(0,fcut),spW.mags.slice(0,fcut),'#2563eb','S oknem')
+    ],mkL('Magnitudové spektrum |Wk|','f [Hz]','|Wk|'),CFG);
+
+    // Plot 4: Welch averaged power
+    const step=Math.max(1,Math.floor(N*(1-ovlp/100)));
+    const nseg=Math.floor((NTOT-N)/step)+1;
+    const sumP=new Float64Array(N/2+1);
+    for(let sg=0;sg<nseg;sg++){
+      const st=sg*step,re=new Float64Array(N),im=new Float64Array(N);
+      for(let i=0;i<N;i++)re[i]=s[st+i]*wArr[i];
+      computeFFT(re,im);
+      for(let k=0;k<=N/2;k++){let m=Math.sqrt(re[k]*re[k]+im[k]*im[k])/N*(k>0&&k<N/2?2:1);sumP[k]+=m*m;}
+    }
+    const wf=[],wp=[];
+    for(let k=0;k<=N/2;k++){const f=k*fs/N;if(f>fs*.4)break;wf.push(f);wp.push(10*Math.log10(sumP[k]/nseg+1e-14));}
+    const{sx:psx,sy:psy}=stemXY(wf,wp);
+    Plotly.react(r4.current,[
+      {x:psx,y:psy,mode:'lines',line:{color:'#dc2626',width:1.5},showlegend:false},
+      {x:wf,y:wp,mode:'markers',marker:{color:'#dc2626',size:4},name:`Welch K=${nseg}`}
+    ],{...mkL('Welch — výkonové spektrum [dB]','f [Hz]','P [dB]'),
+      yaxis:{...mkL('').yaxis,range:[Math.max(-80,Math.min(...wp)-5),Math.max(...wp)+8]}},CFG);
+  },[disc,A1,f1,A2,f2,phi,noise,fs,N,win,ovlp]);
+
+  const Nvalid=nextPow2(N);const df=disc?(fs/N).toFixed(2):'—';const fmax=disc?(fs/2.56).toFixed(1):'—';
+  return(
+    <div className="flex h-full overflow-hidden">
+      <div className="w-72 flex-shrink-0 overflow-y-auto p-2 space-y-1">
+        <div className="sbox"><Hdr q={8} title="Okenní funkce" badge="PMZS"/><DiscToggle disc={disc} setDisc={setDisc}/>
+          <div className="text-xs font-bold text-slate-400 uppercase mb-1">Složka 1 (f₁)</div>
+          <Sl label="Amplituda A₁" val={A1} set={setA1} min={0} max={3} step={.1}/>
+          <Sl label="Frekvence f₁ [Hz]" val={f1} set={setF1} min={1} max={disc?Math.floor(fs/4):400} step={1}/>
+          <div className="text-xs font-bold text-slate-400 uppercase mb-1 mt-1">Složka 2 (f₂ ≈ f₁)</div>
+          <Sl label="Amplituda A₂" val={A2} set={setA2} min={0} max={3} step={.1} col="#d97706"/>
+          <Sl label="Frekvence f₂ [Hz]" val={f2} set={setF2} min={1} max={disc?Math.floor(fs/4):400} step={1} col="#d97706"/>
+          <Sl label="Fáze φ [°]" val={phi} set={setPhi} min={0} max={360} step={5} col="#7c3aed"/>
+          <Sl label="Šum AWGN" val={noise} set={setNoise} min={0} max={2} step={.05} col="#dc2626"/>
+          {disc&&<><Sl label="Vzorkovací fs [Hz]" val={fs} set={setFs} min={100} max={2000} step={100} col="#16a34a"/><Sl label="Segment N" val={N} set={setN} min={32} max={1024} step={32} col="#7c3aed"/></>}
+        </div>
+        <div className="sbox">
+          <div className="text-xs font-bold text-slate-400 uppercase mb-2">Parametry okna</div>
+          <div className="lbl">Typ okna</div>
+          <select value={win} onChange={e=>setWin(e.target.value)} className="mb-2">
+            <option value="rect">Rectangular (žádné)</option><option value="bartlett">Bartlett (trojúhelník)</option>
+            <option value="hann">Hann</option><option value="hamming">Hamming</option><option value="flattop">Flat-top</option>
+          </select>
+          <Sl label="Překryv [%]" val={ovlp} set={setOvlp} min={0} max={90} step={10} col="#7c3aed"/>
+          <div className="text-xs text-slate-500 mt-1">Δf = <b>{df}</b> Hz &nbsp;|&nbsp; f<sub>MAX</sub> ≈ <b>{fmax}</b> Hz</div>
+        </div>
+        <div className="tbox">
+          <div className="font-bold text-blue-900 mb-1">Klíčové vztahy</div>
+          <Tex block math="w_A[n]=w_O[n]\cdot w[n]"/>
+          <Tex block math="P_W(f)=\tfrac{1}{K}\sum_{k=1}^K|\text{FFT}(w_A^k)|^2"/>
+          <Tex block math="\Delta f = f_s / N \quad f_{MAX}=N/(2{,}56\cdot T)"/>
+        </div>
+        <div className="tbox tbox-amber text-xs text-amber-800">⚠ <b>Ke zkoušce:</b> Leakage nastane vždy, když frekvence signálu není celočíselným násobkem 1/T. Porovnej f₁ a f₂ blízko sebe — sleduj, jak okno pomáhá oddělit složky.</div>
+      </div>
+      <Grid4 r1={r1} r2={r2} r3={r3} r4={r4}/>
+    </div>
+  );
+};
+
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// OT. 9 — ANALÝZY DISKRÉTNÍHO SIGNÁLU (Tab 2)
+// ═══════════════════════════════════════════════════════════════════════════════
+const Page2=()=>{
+  const[disc,setDisc]=useState(true);
+  const[comps,setComps]=useState([{A:1.0,f:100,phi:0},{A:.7,f:250,phi:45},{A:.4,f:1000,phi:90}]);
+  const[fs,setFs]=useState(4096);const[N,setN]=useState(4096);
+  const[oct,setOct]=useState('1/1');const[dbView,setDbView]=useState(false);
+  const r1=useRef(),r2=useRef(),r3=useRef(),r4=useRef();
+  const setC=(i,k,v)=>setComps(c=>c.map((x,j)=>j===i?{...x,[k]:v}:x));
+  const cols=['#2563eb','#d97706','#dc2626'];
+
+  useEffect(()=>{
+    if(!r1.current)return;
+    const t=new Float64Array(N),s=new Float64Array(N);
+    for(let n=0;n<N;n++){t[n]=n/fs;for(const c of comps)s[n]+=c.A*Math.cos(2*Math.PI*c.f*n/fs+c.phi*Math.PI/180);}
+    const spec=computeSpectrum(s,fs);
+    const maxF=Math.min(2000,fs/2);
+    const ci=spec.freqs.findIndex(f=>f>maxF)||spec.freqs.length;
+    const fr=spec.freqs.slice(0,ci),mg=spec.mags.slice(0,ci),ph=spec.phases.slice(0,ci),pw=spec.powers.slice(0,ci);
+
+    const Nd=Math.min(512,N);
+    const xT=disc?Array.from({length:Nd},(_,i)=>i):Array.from(t).slice(0,Nd);
+    const xl=disc?'n':'t [s]';
+    const sSlice=Array.from(s).slice(0,Nd);
+    const t1=disc?[...stemTrace(xT,sSlice,'#7c3aed','s[n]')]:[{x:xT,y:sSlice,mode:'lines',line:{color:'#7c3aed',width:1.5},name:'s(t)'}];
+    Plotly.react(r1.current,t1,mkL('Časová oblast',xl,'s'),CFG);
+
+    const yMag=dbView?pw:mg;const ylMag=dbView?'|Wk| [dB]':'|Wk|';
+    Plotly.react(r2.current,stemTrace(fr,yMag,'#7c3aed','|Wk|'),mkL('Magnitudové spektrum',undefined,ylMag),CFG);
+    Plotly.react(r3.current,stemTrace(fr,ph,'#f59e0b','∠Wk [rad]'),mkL('Fázové spektrum ∠Wk',undefined,'Fáze [rad]'),CFG);
+
+    const isFull=oct==='1/1';
+    const cFreqs=isFull?[31.5,63,125,250,500,1000,2000,4000]:[25,31.5,40,50,63,80,100,125,160,200,250,315,400,500,630,800,1000,1250,1600,2000];
+    const factor=isFull?Math.SQRT2:Math.pow(2,1/6);
+    const octP=cFreqs.map(fc=>{let sum=0;const lo=fc/factor,hi=fc*factor;for(let k=1;k<fr.length;k++)if(fr[k]>=lo&&fr[k]<hi)sum+=mg[k]*mg[k];return 10*Math.log10(sum+1e-14);});
+    Plotly.react(r4.current,[{x:cFreqs.map(String),y:octP,type:'bar',marker:{color:'#10b981'},name:`${oct} oct`}],
+      {...mkL(`Oktávová analýza (${oct} oktáva)`,'f [Hz]','P [dB]'),xaxis:{...mkL('').xaxis,type:'category'}},CFG);
+  },[disc,comps,fs,N,oct,dbView]);
+
+  return(
+    <div className="flex h-full overflow-hidden">
+      <div className="w-72 flex-shrink-0 overflow-y-auto p-2 space-y-1">
+        <div className="sbox"><Hdr q={9} title="Analýzy signálu" badge="PMZS" color="b-purple"/><DiscToggle disc={disc} setDisc={setDisc}/>
+          {comps.map((c,i)=>(
+            <div key={i} className="mb-2 pb-2 border-b border-slate-100">
+              <div className="text-xs font-bold mb-1" style={{color:cols[i]}}>Složka {i+1}</div>
+              <Sl label={`A${i+1}`} val={c.A} set={v=>setC(i,'A',v)} min={0} max={3} step={.05} col={cols[i]}/>
+              <Sl label={`f${i+1} [Hz]`} val={c.f} set={v=>setC(i,'f',v)} min={1} max={disc?fs/2:2000} step={1} col={cols[i]}/>
+              <Sl label={`φ${i+1} [°]`} val={c.phi} set={v=>setC(i,'phi',v)} min={0} max={360} step={5} col={cols[i]}/>
+            </div>
+          ))}
+          {disc&&<><Sl label="Vzorkovací fs [Hz]" val={fs} set={setFs} min={500} max={8000} step={500} col="#16a34a"/><Sl label="N vzorků" val={N} set={setN} min={256} max={8192} step={256} col="#7c3aed"/></>}
+        </div>
+        <div className="sbox">
+          <div className="text-xs font-bold text-slate-400 uppercase mb-2">Nastavení analýzy</div>
+          <div className="lbl mb-1">Oktávová analýza</div>
+          <Row><TBtn label="1/1 oktáva" active={oct==='1/1'} onClick={()=>setOct('1/1')}/><TBtn label="1/3 oktáva" active={oct==='1/3'} onClick={()=>setOct('1/3')}/></Row>
+          <div className="lbl mb-1 mt-1">Spektrum</div>
+          <Row><TBtn label="Lineární" active={!dbView} onClick={()=>setDbView(false)}/><TBtn label="dB" active={dbView} onClick={()=>setDbView(true)}/></Row>
+          <div className="text-xs text-slate-500 mt-2">Δf = <b>{disc?(fs/N).toFixed(2):'—'}</b> Hz</div>
+        </div>
+        <div className="tbox">
+          <div className="font-bold text-blue-900 mb-1">Klíčové vztahy</div>
+          <Tex block math="f_{horní}=\sqrt{2}\cdot f_{dolní}\quad (1/1\ \text{okt.})"/>
+          <Tex block math="f_{horní}=2^{1/3}\cdot f_{dolní}\quad (1/3\ \text{okt.})"/>
+          <Tex block math="\Delta f=f_s/N"/>
+        </div>
+      </div>
+      <Grid4 r1={r1} r2={r2} r3={r3} r4={r4}/>
+    </div>
+  );
+};
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// OT. 10 — SPEKTRA & NYQUIST (Tab 3)
+// ═══════════════════════════════════════════════════════════════════════════════
+const Page3=()=>{
+  const[disc,setDisc]=useState(true);
+  const[A,setA]=useState(1.0);const[f,setF]=useState(30);const[phi,setPhi]=useState(0);
+  const[fs,setFs]=useState(200);const[N,setN]=useState(512);
+  const r1=useRef(),r2=useRef(),r3=useRef(),r4=useRef();
+
+  useEffect(()=>{
+    if(!r1.current)return;
+    const phiR=phi*Math.PI/180;
+    const Ncont=1000,tCont=new Float64Array(Ncont),sCont=new Float64Array(Ncont);
+    for(let i=0;i<Ncont;i++){tCont[i]=i/1000;sCont[i]=A*Math.cos(2*Math.PI*f*tCont[i]+phiR);}
+    const tDisc=new Float64Array(N),sDisc=new Float64Array(N);
+    for(let i=0;i<N;i++){tDisc[i]=i/fs;sDisc[i]=A*Math.cos(2*Math.PI*f*tDisc[i]+phiR);}
+    const spec=computeSpectrum(sDisc,fs);
+    const maxF=fs/2;const ci=spec.freqs.findIndex(fx=>fx>maxF*1.01)||spec.freqs.length;
+    const fr=spec.freqs.slice(0,ci),mg=spec.mags.slice(0,ci),ph=spec.phases.slice(0,ci),pw=spec.powers.slice(0,ci);
+    const alias=fs<2*f;const fAlias=alias?Math.abs(fs-f):null;
+    const Nd=Math.min(200,N);
+    const tSlice=Array.from(tDisc).slice(0,Nd);
+    const sSlice=Array.from(sDisc).slice(0,Nd);
+    const t1=[
+      {x:Array.from(tCont).slice(0,200),y:Array.from(sCont).slice(0,200),mode:'lines',line:{color:'#94a3b8',width:1},name:'Spojitý s(t)'},
+      ...(disc?[
+        ...stemTrace(tSlice,sSlice,'#2563eb','Vzorkovaný s[n]')
+      ]:[
+        {x:tSlice,y:sSlice,mode:'lines+markers',line:{color:'#2563eb',width:2},marker:{size:5,color:'#2563eb'},name:'s(t) vzorkovaný'}
+      ])
+    ];
+    Plotly.react(r1.current,t1,mkL('Vzorkování v čase'+(alias?' ⚠ ALIASING!':''),'t [s]','s'),CFG);
+
+    // Magnitude spectrum with Nyquist line and alias annotation
+    const shapes=[{type:'line',x0:fs/2,x1:fs/2,y0:0,y1:Math.max(...mg)*1.1,line:{color:'#ef4444',width:1.5,dash:'dot'}}];
+    const annotations=[{x:fs/2,y:Math.max(...mg)*1.1,text:'fN=fs/2',showarrow:false,font:{size:8,color:'#ef4444'}}];
+    if(alias&&fAlias)shapes.push({type:'line',x0:fAlias,x1:fAlias,y0:0,y1:Math.max(...mg)*0.8,line:{color:'#f59e0b',width:1.5,dash:'dot'}});
+    Plotly.react(r2.current,[...stemTrace(fr,mg,'#2563eb','|Wk|')],
+      {...mkL('Magnitudové spektrum |Wk|'+(alias?' ⚠ aliasing':''),'f [Hz]','|Wk|'),shapes,annotations},CFG);
+
+    Plotly.react(r3.current,stemTrace(fr,ph,'#f59e0b','∠Wk [rad]'),
+      mkL('Fázové spektrum ∠Wk','f [Hz]','Fáze [rad]'),CFG);
+
+    Plotly.react(r4.current,stemTrace(fr,pw,'#7c3aed','P [dB]'),
+      {...mkL('Výkonové spektrum P [dB]','f [Hz]','P [dB]'),
+        yaxis:{...mkL('').yaxis,range:[Math.max(-80,Math.min(...pw.filter(v=>v>-80))-5),Math.max(...pw)+8]}},CFG);
+  },[disc,A,f,phi,fs,N]);
+
+  const alias=fs<2*f;
+  return(
+    <div className="flex h-full overflow-hidden">
+      <div className="w-72 flex-shrink-0 overflow-y-auto p-2 space-y-1">
+        <div className="sbox"><Hdr q={10} title="Spektra & Nyquist" badge="PMZS" color="b-green"/>
+          <DiscToggle disc={disc} setDisc={setDisc}/>
+          <Sl label="Amplituda A" val={A} set={setA} min={.1} max={3} step={.1}/>
+          <Sl label="Frekvence f [Hz]" val={f} set={setF} min={1} max={disc?Math.floor(fs*0.8):300} step={1}/>
+          <Sl label="Fáze φ [°]" val={phi} set={setPhi} min={0} max={360} step={5} col="#7c3aed"/>
+          {disc&&<><Sl label="Vzorkovací fs [Hz]" val={fs} set={setFs} min={10} max={500} step={10} col="#16a34a"/><Sl label="N vzorků" val={N} set={setN} min={64} max={1024} step={64} col="#7c3aed"/></>}
+          {alias&&<div className="warn mt-1">⚠ ALIASING! fs = {fs} Hz &lt; 2f = {2*f} Hz<br/>Alias frekvence: {Math.abs(fs-f).toFixed(1)} Hz</div>}
+        </div>
+        <div className="tbox">
+          <div className="font-bold text-blue-900 mb-1">Nyquistův teorém</div>
+          <Tex block math="f_s \geq 2\cdot f_{max}"/>
+          <Tex block math="\Phi[k]=\text{atan2}(\text{Im}[k],\,\text{Re}[k])"/>
+          <Tex block math="P[k]=|W_k|^2 \quad [dB]=10\lg P"/>
+        </div>
+        <div className="tbox tbox-amber text-xs text-amber-800">⚠ <b>Ke zkoušce:</b> Nastav fs pod 2f — sleduj, jak se alias frekvence objeví v spektru. Fáze je definována jen tam, kde je |Wk| significant.</div>
+      </div>
+      <Grid4 r1={r1} r2={r2} r3={r3} r4={r4}/>
+    </div>
+  );
+};
+
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// OT. 11 — ANALOGOVÉ MODULACE (Tab 4)
+// ═══════════════════════════════════════════════════════════════════════════════
+const Page4=()=>{
+  const[disc,setDisc]=useState(false);
+  const[mod,setMod]=useState('AM');
+  const[Am,setAm]=useState(1.0);const[fm,setFm]=useState(5);const[phiM,setPhiM]=useState(0);
+  const[Ac,setAc]=useState(1.0);const[fc,setFc]=useState(50);
+  const[k,setK]=useState(1.0);const[kf,setKf]=useState(50);
+  const[fs]=useState(1024);const[N]=useState(2048);
+  const r1=useRef(),r2=useRef(),r3=useRef(),r4=useRef();
+
+  useEffect(()=>{
+    if(!r1.current)return;
+    const t=new Float64Array(N),m=new Float64Array(N),mH=new Float64Array(N),mInt=new Float64Array(N),s=new Float64Array(N),envelope=new Float64Array(N);
+    const phiR=phiM*Math.PI/180;
+    let intAcc=0;
+    for(let n=0;n<N;n++){
+      t[n]=n/fs;
+      m[n]=Am*Math.cos(2*Math.PI*fm*t[n]+phiR);
+      mH[n]=Am*Math.sin(2*Math.PI*fm*t[n]+phiR);
+      intAcc+=m[n]/fs;mInt[n]=intAcc;
+      switch(mod){
+        case'AM':s[n]=Ac*(1+k*(m[n]/Am))*Math.cos(2*Math.PI*fc*t[n]);
+          envelope[n]=Ac*(1+k*(m[n]/Am));break;
+        case'DSB-SC':s[n]=m[n]*Math.cos(2*Math.PI*fc*t[n]);break;
+        case'SSB-AM':s[n]=m[n]*Math.cos(2*Math.PI*fc*t[n])-mH[n]*Math.sin(2*Math.PI*fc*t[n]);break;
+        case'QM':s[n]=m[n]*Math.cos(2*Math.PI*fc*t[n])+Am*Math.sin(2*Math.PI*(fm*.8)*t[n])*Math.sin(2*Math.PI*fc*t[n]);break;
+        case'PM':s[n]=Ac*Math.cos(2*Math.PI*fc*t[n]+k*Math.PI*(m[n]/Am));break;
+        case'FM':s[n]=Ac*Math.cos(2*Math.PI*fc*t[n]+2*Math.PI*kf*intAcc/fs);break;
+      }
+    }
+    const Nd=Math.min(400,N);const tS=Array.from(t).slice(0,Nd);
+
+    // Plot 1: m(t) and c(t)
+    const carrierY=Array.from({length:Nd},(_,i)=>Ac*Math.cos(2*Math.PI*fc*t[i]));
+    Plotly.react(r1.current,[
+      {x:tS,y:Array.from(m).slice(0,Nd),mode:'lines',line:{color:'#16a34a',width:2},name:'m(t) zpráva'},
+      {x:tS,y:carrierY,mode:'lines',line:{color:'#94a3b8',width:1,dash:'dot'},name:'c(t) nosná'},
+    ],mkL('Modulační signál m(t) a nosná c(t)','t [s]','Amplituda'),CFG);
+
+    // Plot 2: modulated signal + envelope (for AM)
+    const t2Traces=[{x:tS,y:Array.from(s).slice(0,Nd),mode:'lines',line:{color:'#2563eb',width:1.5},name:`s(t) — ${mod}`}];
+    if(mod==='AM'){t2Traces.push({x:tS,y:Array.from(envelope).slice(0,Nd),mode:'lines',line:{color:'#dc2626',width:1.5,dash:'dash'},name:'Obálka'});t2Traces.push({x:tS,y:Array.from(envelope).slice(0,Nd).map(v=>-v),mode:'lines',line:{color:'#dc2626',width:1.5,dash:'dash'},showlegend:false});}
+    Plotly.react(r2.current,t2Traces,mkL(`Modulovaný signál s(t) — ${mod}`,'t [s]','s(t)'),CFG);
+
+    // Plot 3: magnitude spectrum with annotations
+    const spec=computeSpectrum(s,fs);
+    const maxF=fc*2.5;const ci=spec.freqs.findIndex(f=>f>maxF)||spec.freqs.length;
+    const fr=spec.freqs.slice(0,ci),mg=spec.mags.slice(0,ci),ph=spec.phases.slice(0,ci),pw=spec.powers.slice(0,ci);
+    const annots=[
+      {x:fc,y:Math.max(...mg)*1.05,text:`fc=${fc}Hz`,showarrow:false,font:{size:8,color:'#2563eb'}},
+      {x:fc+fm,y:Math.max(...mg)*.6,text:`fc+fm`,showarrow:false,font:{size:8,color:'#dc2626'}},
+      {x:Math.max(0,fc-fm),y:Math.max(...mg)*.6,text:`fc-fm`,showarrow:false,font:{size:8,color:'#dc2626'}}
+    ];
+    Plotly.react(r3.current,[...stemTrace(fr,mg,'#2563eb','|Wk|')],
+      {...mkL('Magnitudové spektrum |Wk|','f [Hz]','|Wk|'),annotations:annots},CFG);
+
+    // Plot 4: Phase spectrum
+    Plotly.react(r4.current,stemTrace(fr,ph,'#f59e0b','∠Wk'),mkL('Fázové spektrum ∠Wk','f [Hz]','Fáze [rad]'),CFG);
+  },[disc,mod,Am,fm,phiM,Ac,fc,k,kf]);
+
+  const showK=mod==='AM'||mod==='DSB-SC'||mod==='PM';
+  const showKf=mod==='FM';
+  const BT=mod==='FM'?(2*(kf+fm)).toFixed(1):'—';
+  const modIdx=mod==='AM'?(k*Am/Ac).toFixed(2):'—';
+  return(
+    <div className="flex h-full overflow-hidden">
+      <div className="w-72 flex-shrink-0 overflow-y-auto p-2 space-y-1">
+        <div className="sbox"><Hdr q={11} title="Analogové modulace" badge="PMZS" color="b-amber"/>
+          <DiscToggle disc={disc} setDisc={setDisc}/>
+          <div className="lbl">Typ modulace</div>
+          <select value={mod} onChange={e=>setMod(e.target.value)} className="mb-2">
+            <option value="AM">AM — amplitudová</option><option value="DSB-SC">DSB-SC — AM bez nosné</option>
+            <option value="SSB-AM">SSB-AM — jednostranné pásmo</option><option value="QM">QM — kvadraturní</option>
+            <option value="PM">PM — fázová</option><option value="FM">FM — frekvenční</option>
+          </select>
+          <div className="text-xs font-bold text-slate-400 uppercase mb-1">Modulační signál m(t)</div>
+          <Sl label="Amplituda Am" val={Am} set={setAm} min={.1} max={3} step={.1} col="#16a34a"/>
+          <Sl label="Frekvence fm [Hz]" val={fm} set={setFm} min={1} max={50} step={1} col="#16a34a"/>
+          <Sl label="Fáze φm [°]" val={phiM} set={setPhiM} min={0} max={360} step={5} col="#16a34a"/>
+          <div className="text-xs font-bold text-slate-400 uppercase mb-1 mt-1">Nosná c(t)</div>
+          <Sl label="Amplituda Ac" val={Ac} set={setAc} min={.1} max={3} step={.1} col="#2563eb"/>
+          <Sl label="Frekvence fc [Hz]" val={fc} set={setFc} min={20} max={150} step={1} col="#2563eb"/>
+          {showK&&<Sl label="Modulační index k" val={k} set={setK} min={.1} max={3} step={.1} col="#7c3aed"/>}
+          {showKf&&<Sl label="Frekv. zdvih kf [Hz]" val={kf} set={setKf} min={1} max={200} step={5} col="#7c3aed"/>}
+          <div className="text-xs text-slate-500 mt-2 space-y-1">
+            {mod==='AM'&&<div>Index modulace m = <b>{modIdx}</b>{+modIdx>1&&<span className="warn"> ⚠ PŘEMODULACE!</span>}</div>}
+            {mod==='FM'&&<div>BT (Carson) = <b>{BT}</b> Hz</div>}
+          </div>
+        </div>
+        <div className="tbox">
+          <div className="font-bold text-blue-900 mb-1">Vzorce</div>
+          {mod==='AM'&&<Tex block math="s(t)=A_c(1+m\cos\omega_m t)\cos\omega_c t"/>}
+          {mod==='DSB-SC'&&<Tex block math="s(t)=m(t)\cos\omega_c t"/>}
+          {mod==='SSB-AM'&&<Tex block math="s(t)=m(t)\cos\omega_c t - \hat{m}(t)\sin\omega_c t"/>}
+          {mod==='PM'&&<Tex block math="s(t)=A_c\cos(\omega_c t+k_p\cdot m(t))"/>}
+          {mod==='FM'&&<Tex block math="s(t)=A_c\cos\!\left(\omega_c t+2\pi k_f\int m\,dt\right)"/>}
+          {mod==='FM'&&<Tex block math="B_T=2(\Delta f+f_m)\quad\text{(Carson)}"/>}
+        </div>
+      </div>
+      <Grid4 r1={r1} r2={r2} r3={r3} r4={r4}/>
+    </div>
+  );
+};
+
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// OT. 12 — SYSTÉMY PRO ZPRACOVÁNÍ SIGNÁLU (Tab 5 — NOVÁ)
+// ═══════════════════════════════════════════════════════════════════════════════
+const Page5=()=>{
+  const[disc,setDisc]=useState(false);
+  const[block,setBlock]=useState('clipper');
+  const[Am,setAm]=useState(1.0);const[fm,setFm]=useState(5);const[Ac,setAc]=useState(1.0);const[fc,setFc]=useState(50);
+  const[clipLvl,setClipLvl]=useState(0.7);
+  const[f2,setF2]=useState(70);const[A2,setA2]=useState(1.0);
+  const[RC,setRC]=useState(0.01);
+  const[kf,setKf]=useState(50);
+  const[refPhase,setRefPhase]=useState(0);
+  const[fs]=useState(1024);const[N]=useState(2048);
+  const r1=useRef(),r2=useRef(),r3=useRef(),r4=useRef();
+
+  useEffect(()=>{
+    if(!r1.current)return;
+    const t=new Float64Array(N);
+    const inp=new Float64Array(N),out=new Float64Array(N);
+    let intAcc=0;
+
+    for(let n=0;n<N;n++){
+      t[n]=n/fs;
+      const mt=Am*Math.cos(2*Math.PI*fm*t[n]);intAcc+=mt/fs;
+      // Input signal
+      switch(block){
+        case'clipper':inp[n]=Ac*Math.cos(2*Math.PI*fc*t[n]+Am*Math.cos(2*Math.PI*fm*t[n]));break;
+        case'mixer':inp[n]=Ac*Math.cos(2*Math.PI*fc*t[n]);break;
+        case'envelope':inp[n]=Ac*(1+Am/Ac*Math.cos(2*Math.PI*fm*t[n]))*Math.cos(2*Math.PI*fc*t[n]);break;
+        case'fm_det':intAcc=0;for(let i=0;i<=n;i++){let m2=Am*Math.cos(2*Math.PI*fm*i/fs);intAcc+=m2/fs;}inp[n]=Ac*Math.cos(2*Math.PI*fc*t[n]+2*Math.PI*kf*intAcc);break;
+        case'mult':inp[n]=Am*Math.cos(2*Math.PI*fm*t[n])*Math.cos(2*Math.PI*fc*t[n]);break;
+      }
+    }
+    // Compute output
+    const s2=new Float64Array(N);for(let n=0;n<N;n++)s2[n]=A2*Math.cos(2*Math.PI*f2*t[n]);
+
+    switch(block){
+      case'clipper':
+        for(let n=0;n<N;n++)out[n]=Math.max(-clipLvl,Math.min(clipLvl,inp[n]));break;
+      case'mixer':
+        for(let n=0;n<N;n++)out[n]=inp[n]*s2[n];break;
+      case'envelope':{
+        const alpha=Math.exp(-1/(RC*fs));
+        let env=0;
+        for(let n=0;n<N;n++){const rect=Math.max(0,inp[n]);env=rect>env?rect:alpha*env;out[n]=env;}break;}
+      case'fm_det':{
+        // FM discriminator: quadrature (phase difference)
+        const sI=new Float64Array(N),sQ=new Float64Array(N);
+        let ia=0;
+        for(let n=0;n<N;n++){
+          const mt=Am*Math.cos(2*Math.PI*fm*n/fs);ia+=mt/fs;
+          const ph=2*Math.PI*fc*n/fs+2*Math.PI*kf*ia;
+          sI[n]=Ac*Math.cos(ph);sQ[n]=Ac*Math.sin(ph);
+        }
+        for(let n=1;n<N;n++){
+          const cross=sQ[n]*sI[n-1]-sI[n]*sQ[n-1];
+          const dot=sI[n]*sI[n-1]+sQ[n]*sQ[n-1];
+          out[n]=Math.atan2(cross,dot)*fs/(2*Math.PI)-fc;
+        }
+        // Override inp to show the FM signal
+        for(let n=0;n<N;n++)inp[n]=sI[n];break;}
+      case'mult':{
+        const refR=refPhase*Math.PI/180;
+        for(let n=0;n<N;n++)out[n]=inp[n]*2*Math.cos(2*Math.PI*fc*t[n]+refR);break;}
+    }
+
+    const Nd=Math.min(300,N);const tS=Array.from(t).slice(0,Nd);
+    const iS=Array.from(inp).slice(0,Nd);const oS=Array.from(out).slice(0,Nd);
+
+    const t1=disc?[...stemTrace(tS,iS,'#64748b','Vstup x[n]')]:[{x:tS,y:iS,mode:'lines',line:{color:'#64748b',width:1.5},name:'Vstup x(t)'}];
+    Plotly.react(r1.current,t1,mkL('Vstupní signál x(t)','t [s]','Amplituda'),CFG);
+
+    const t2=disc?[...stemTrace(tS,oS,'#2563eb','Výstup y[n]')]:[{x:tS,y:oS,mode:'lines',line:{color:'#2563eb',width:1.5},name:'Výstup y(t)'}];
+    if(block==='envelope'){t2.push({x:tS,y:iS,mode:'lines',line:{color:'#94a3b8',width:1,dash:'dot'},name:'AM vstup'});}
+    if(block==='clipper'){
+      t2.push({x:tS,y:Array(Nd).fill(clipLvl),mode:'lines',line:{color:'#dc2626',width:1,dash:'dash'},showlegend:false});
+      t2.push({x:tS,y:Array(Nd).fill(-clipLvl),mode:'lines',line:{color:'#dc2626',width:1,dash:'dash'},showlegend:false});
+    }
+    Plotly.react(r2.current,t2,mkL('Výstupní signál y(t)','t [s]','Amplituda'),CFG);
+
+    const specI=computeSpectrum(inp,fs),specO=computeSpectrum(out,fs);
+    const maxF=block==='mixer'?(fc+f2)*2:fc*3;
+    const ci=Math.min(specI.freqs.findIndex(f=>f>maxF)||999,Math.floor(N/2));
+    Plotly.react(r3.current,[...stemTrace(specI.freqs.slice(0,ci),specI.mags.slice(0,ci),'#64748b','|X(f)|')],
+      mkL('Magnitudové spektrum vstupu','f [Hz]','|Wk|'),CFG);
+    Plotly.react(r4.current,[...stemTrace(specO.freqs.slice(0,ci),specO.mags.slice(0,ci),'#2563eb','|Y(f)|')],
+      mkL('Magnitudové spektrum výstupu','f [Hz]','|Wk|'),CFG);
+  },[disc,block,Am,fm,Ac,fc,clipLvl,f2,A2,RC,kf,refPhase]);
+
+  const blockNames={clipper:'Omezovač (Clipper)',mixer:'Směšovač (Mixer)',envelope:'Detektor obálky',fm_det:'Detektor FM signálu',mult:'Multiplikativní detektor'};
+  return(
+    <div className="flex h-full overflow-hidden">
+      <div className="w-72 flex-shrink-0 overflow-y-auto p-2 space-y-1">
+        <div className="sbox"><Hdr q={12} title="Zpracování signálu" badge="NOVÝ" color="b-red"/>
+          <DiscToggle disc={disc} setDisc={setDisc}/>
+          <div className="lbl">Typ bloku</div>
+          <select value={block} onChange={e=>setBlock(e.target.value)} className="mb-2">
+            <option value="clipper">Omezovač (Clipper/Limiter)</option>
+            <option value="mixer">Směšovač (Mixer)</option>
+            <option value="envelope">Detektor obálky (AM demod.)</option>
+            <option value="fm_det">Detektor FM signálu</option>
+            <option value="mult">Multiplikativní detektor (DSB-SC)</option>
+          </select>
+          <div className="text-xs font-bold text-slate-400 uppercase mb-1">Vstupní signál</div>
+          <Sl label="Amplituda Ac" val={Ac} set={setAc} min={.1} max={3} step={.1}/>
+          <Sl label="Nosná fc [Hz]" val={fc} set={setFc} min={20} max={150} step={1} col="#2563eb"/>
+          <Sl label="Amplituda Am" val={Am} set={setAm} min={.1} max={3} step={.1} col="#16a34a"/>
+          <Sl label="Zpráva fm [Hz]" val={fm} set={setFm} min={1} max={40} step={1} col="#16a34a"/>
+          {block==='clipper'&&<Sl label="Práh omezení V_clip" val={clipLvl} set={setClipLvl} min={.1} max={3} step={.05} col="#dc2626"/>}
+          {block==='mixer'&&<><Sl label="f₂ [Hz] (místní osc.)" val={f2} set={setF2} min={10} max={200} step={1} col="#7c3aed"/><Sl label="A₂ místní osc." val={A2} set={setA2} min={.1} max={3} step={.1} col="#7c3aed"/></>}
+          {block==='envelope'&&<Sl label="RC konstanta [s]" val={RC} set={setRC} min={.001} max={.1} step={.001} col="#7c3aed"/>}
+          {block==='fm_det'&&<Sl label="Frekv. zdvih kf [Hz]" val={kf} set={setKf} min={1} max={200} step={5} col="#7c3aed"/>}
+          {block==='mult'&&<Sl label="Fáze reference φ [°]" val={refPhase} set={setRefPhase} min={0} max={180} step={5} col="#7c3aed"/>}
+        </div>
+        <div className="tbox">
+          <div className="font-bold text-blue-900 mb-1">{blockNames[block]}</div>
+          {block==='clipper'&&<><p className="text-xs mb-1">Omezovač: y = clip(x, ±V_clip). Způsobuje harmonické zkreslení — v spektru se objevují vyšší harmonické.</p><Tex block math="y(t)=\text{sgn}(x)\cdot\min(|x|,V_{clip})"/></>}
+          {block==='mixer'&&<><p className="text-xs mb-1">Součin dvou signálů → heterodyne. Vznikají složky na f₁±f₂.</p><Tex block math="y=\cos\omega_1 t\cdot\cos\omega_2 t=\tfrac{1}{2}[\cos(\omega_1{-}\omega_2)t+\cos(\omega_1{+}\omega_2)t]"/></>}
+          {block==='envelope'&&<><p className="text-xs mb-1">Jednocestný usměrňovač + RC filtr. Detekuje amplitudovou obálku AM signálu.</p><Tex block math="\tau_{RC}\ll 1/f_c \quad\text{ale}\quad\tau_{RC}\gg 1/f_m"/></>}
+          {block==='fm_det'&&<><p className="text-xs mb-1">Kvadraturní FM diskriminátor: měří okamžitou odchylku frekvence.</p><Tex block math="y[n]=\frac{f_s}{2\pi}\angle\!\left(\frac{z[n]}{z[n-1]}\right)-f_c"/></>}
+          {block==='mult'&&<><p className="text-xs mb-1">Synchronní demodulace DSB-SC. Koherentní reference musí mít stejnou fázi jako nosná. Sleduj vliv chyby fáze!</p><Tex block math="y=2\cdot m(t)\cos\omega_c t\cdot\cos(\omega_c t+\phi)"/></>}
+        </div>
+      </div>
+      <Grid4 r1={r1} r2={r2} r3={r3} r4={r4}/>
+    </div>
+  );
+};
+
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// OT. 13 — PŘEVODOVÉ METODY (Tab 6)
+// ═══════════════════════════════════════════════════════════════════════════════
+const Page6=()=>{
+  const[disc,setDisc]=useState(true);
+  const[modT,setModT]=useState('PCM');
+  const[Am,setAm]=useState(1.0);const[fm,setFm]=useState(2);const[phi,setPhi]=useState(0);
+  const[fp,setFp]=useState(20);const[bits,setBits]=useState(4);
+  const[fs]=useState(1000);const[N]=useState(1000);
+  const r1=useRef(),r2=useRef(),r3=useRef(),r4=useRef();
+
+  useEffect(()=>{
+    if(!r1.current)return;
+    const t=new Float64Array(N),m=new Float64Array(N),s=new Float64Array(N);
+    const phiR=phi*Math.PI/180;const Tp=1/fp;const qLevels=Math.pow(2,bits);
+    for(let n=0;n<N;n++){
+      t[n]=n/fs;m[n]=Am*Math.cos(2*Math.PI*fm*t[n]+phiR);
+      const tmod=t[n]%Tp;const pidx=Math.floor(t[n]/Tp);
+      const ms=Am*Math.cos(2*Math.PI*fm*(pidx*Tp)+phiR);
+      const mn=(ms/Am+1)/2;
+      switch(modT){
+        case'PAM':s[n]=tmod<Tp*.15?ms:0;break;
+        case'PWM':s[n]=tmod<Tp*(.05+mn*.85)?Am:-Am;break;
+        case'PPM':{const pos=mn*Tp*.7;s[n]=tmod>pos&&tmod<pos+Tp*.15?Am:0;break;}
+        case'PCM':{const qstep=2*Am/qLevels;const qv=Math.floor((ms+Am)/qstep)*qstep-Am+qstep/2;s[n]=Math.max(-Am,Math.min(Am,qv));break;}
+        case'PNM':{const cnt=Math.floor(mn*5)+1;const st=Tp/12;let v=0;for(let k=0;k<cnt;k++)if(tmod>k*2*st&&tmod<(k*2+1)*st)v=Am;s[n]=v;break;}
+      }
+    }
+    const err=new Float64Array(N);for(let n=0;n<N;n++)err[n]=m[n]-s[n];
+    const Nd=Math.min(400,N);const tS=Array.from(t).slice(0,Nd);
+    const mS=Array.from(m).slice(0,Nd);const sS=Array.from(s).slice(0,Nd);
+
+    // Plot 1: m(t) + s[n]
+    const t1=[{x:tS,y:mS,mode:'lines',line:{color:'#16a34a',width:2,dash:'dot'},name:'m(t) zpráva'}];
+    if(disc){const{sx,sy}=stemXY(tS,sS);t1.push({x:sx,y:sy,mode:'lines',line:{color:'#2563eb',width:1.5},showlegend:false});t1.push({x:tS,y:sS,mode:'markers',marker:{color:'#2563eb',size:4},name:`s[n] — ${modT}`});}
+    else{t1.push({x:tS,y:sS,mode:'lines',line:{color:'#2563eb',width:1.5,shape:modT==='PCM'?'hv':'linear'},name:`s(t) — ${modT}`});}
+    Plotly.react(r1.current,t1,mkL(`Metoda ${modT}: zpráva m(t) a signál s[n]`,'t [s]','Amplituda'),CFG);
+
+    // Plot 2: quantization error or pulse detail
+    if(modT==='PCM'){
+      const eS=Array.from(err).slice(0,Nd);
+      const snr=10*Math.log10(Am*Am/2/(eS.reduce((a,v)=>a+v*v,0)/Nd+1e-14));
+      Plotly.react(r2.current,[
+        {x:tS,y:eS,mode:'lines',line:{color:'#dc2626',width:1.5},name:'Chyba e[n]'},
+        {x:tS,y:Array(Nd).fill(Am/Math.pow(2,bits)),mode:'lines',line:{color:'#f59e0b',dash:'dot',width:1},name:'±q/2'},
+        {x:tS,y:Array(Nd).fill(-Am/Math.pow(2,bits)),mode:'lines',line:{color:'#f59e0b',dash:'dot',width:1},showlegend:false}
+      ],{...mkL(`PCM: kvantizační chyba e[n] | SNR≈${snr.toFixed(1)}dB`,'t [s]','e[n]')},CFG);
+    } else {
+      // Show quantization levels for PCM otherwise info
+      const hist=new Float64Array(20);const step=2*Am/20;
+      for(let n=0;n<N;n++){const bi=Math.min(19,Math.floor((s[n]+Am)/step));hist[bi]++;}
+      const hx=Array.from({length:20},(_,i)=>-Am+i*step+step/2),hy=Array.from(hist);
+      Plotly.react(r2.current,[{x:hx,y:hy,type:'bar',marker:{color:'#7c3aed'},name:'Histogram'}],mkL('Histogram výstupního signálu','Amplitude','Počet'),CFG);
+    }
+
+    // Plot 3 & 4: spectra
+    const spM=computeSpectrum(m,fs),spS=computeSpectrum(s,fs);
+    const maxF=Math.min(fp*8,fs/2);const ci=spM.freqs.findIndex(f=>f>maxF)||spM.freqs.length;
+    Plotly.react(r3.current,[...stemTrace(spM.freqs.slice(0,ci),spM.mags.slice(0,ci),'#16a34a','|M(f)|')],mkL('Spektrum zprávy m(t)','f [Hz]','|Wk|'),CFG);
+    Plotly.react(r4.current,[...stemTrace(spS.freqs.slice(0,ci),spS.mags.slice(0,ci),'#2563eb',`|S(f)| ${modT}`)],mkL(`Spektrum ${modT} signálu`,'f [Hz]','|Wk|'),CFG);
+  },[disc,modT,Am,fm,phi,fp,bits]);
+
+  const snrTh=(6.02*bits+1.76).toFixed(1);
+  return(
+    <div className="flex h-full overflow-hidden">
+      <div className="w-72 flex-shrink-0 overflow-y-auto p-2 space-y-1">
+        <div className="sbox"><Hdr q={13} title="Převodové metody" badge="PMZS" color="b-green"/>
+          <DiscToggle disc={disc} setDisc={setDisc}/>
+          <div className="lbl">Metoda převodu</div>
+          <select value={modT} onChange={e=>setModT(e.target.value)} className="mb-2">
+            <option value="PCM">PCM — pulzně kódová modulace</option>
+            <option value="PAM">PAM — pulzně amplitudová</option>
+            <option value="PWM">PWM — pulzně šířková</option>
+            <option value="PPM">PPM — pulzně polohová</option>
+            <option value="PNM">PNM — pulzně počtová</option>
+          </select>
+          <Sl label="Amplituda Am" val={Am} set={setAm} min={.1} max={2} step={.1}/>
+          <Sl label="Frekvence fm [Hz]" val={fm} set={setFm} min={1} max={15} step={1} col="#16a34a"/>
+          <Sl label="Fáze φ [°]" val={phi} set={setPhi} min={0} max={360} step={5} col="#7c3aed"/>
+          <Sl label="Frekvence vzorkování fp [Hz]" val={fp} set={setFp} min={10} max={100} step={5} col="#2563eb"/>
+          {modT==='PCM'&&<><Sl label="Rozlišení n [bit]" val={bits} set={setBits} min={1} max={8} step={1} col="#dc2626"/><div className="text-xs text-slate-500">Kvantizační hladin: <b>{Math.pow(2,bits)}</b> | SNR ≈ <b>{snrTh}</b> dB</div></>}
+        </div>
+        <div className="tbox">
+          <div className="font-bold text-blue-900 mb-1">Klíčové vztahy</div>
+          {modT==='PCM'&&<><Tex block math="\text{SNR}\approx 6{,}02n+1{,}76\ \text{dB}"/><Tex block math="q=\frac{2A_m}{2^n}\quad e\in[-q/2,\,q/2]"/></>}
+          {modT==='PWM'&&<Tex block math="\tau_{puls}\propto m(t)_{vzorek}"/>}
+          {modT==='PPM'&&<Tex block math="t_{pulz}\propto m(t)_{vzorek}"/>}
+          {modT==='PAM'&&<Tex block math="A_{pulz}=m(t_{vzorek})"/>}
+          {modT==='PNM'&&<Tex block math="N_{pulzů}\propto m(t)_{vzorek}"/>}
+        </div>
+      </div>
+      <Grid4 r1={r1} r2={r2} r3={r3} r4={r4}/>
+    </div>
+  );
+};
+
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// OT. 14 — DIGITÁLNÍ MODULACE (Tab 7)
+// ═══════════════════════════════════════════════════════════════════════════════
+const Page7=()=>{
+  const[modT,setModT]=useState('QAM');
+  const[M,setM]=useState(16);const[noise,setNoise]=useState(0.1);
+  const[fc,setFc]=useState(10);const[sps,setSps]=useState(10);
+  const[showEye,setShowEye]=useState(false);
+  const r1=useRef(),r2=useRef(),r3=useRef(),r4=useRef();
+
+  useEffect(()=>{
+    if(!r1.current)return;
+    const numSym=200,fs=100;
+    const symI=[],symQ=[],noisyI=[],noisyQ=[],iPoints=[],qPoints=[];
+    const tWave=[],sWave=[];
+    for(let i=0;i<numSym;i++){
+      const bit=Math.floor(Math.random()*M);let I=0,Q=0;
+      switch(modT){
+        case'OOK':I=bit%2;Q=0;break;
+        case'ASK':I=(bit/(M-1))*2-1;Q=0;break;
+        case'PSK':I=Math.cos(2*Math.PI*bit/M);Q=Math.sin(2*Math.PI*bit/M);break;
+        case'FSK':{const fi=fc+bit*(fc/M);I=Math.cos(2*Math.PI*bit/M);Q=0;break;}
+        case'QAM':{const sq=Math.sqrt(M);if(Number.isInteger(sq)){I=(bit%sq)-(sq-1)/2;Q=Math.floor(bit/sq)-(sq-1)/2;}else{I=Math.cos(2*Math.PI*bit/M);Q=Math.sin(2*Math.PI*bit/M);}break;}
+        case'APSK':{const nRings=M<=8?2:3;const bitsInner=Math.floor(M/nRings);const ring=Math.floor(bit*nRings/M);const idx=bit%(M/nRings);const r=.5+ring*.5;I=r*Math.cos(2*Math.PI*idx/(M/nRings));Q=r*Math.sin(2*Math.PI*idx/(M/nRings));break;}
+        case'OFDM':{I=Math.cos(2*Math.PI*bit/M);Q=Math.sin(2*Math.PI*bit/M);break;}
+      }
+      symI.push(I);symQ.push(Q);
+      noisyI.push(I+noise*(Math.random()-.5)*2);
+      noisyQ.push(Q+noise*(Math.random()-.5)*2);
+      if(i<20){
+        for(let k=0;k<sps;k++){
+          const tm=(i*sps+k)/fs;tWave.push(tm);
+          if(modT==='OFDM'&&M>=4){
+            let s=0;for(let sub=0;sub<Math.min(4,M);sub++)s+=Math.cos(2*Math.PI*(fc+sub)*tm+sub*Math.PI/4)/Math.sqrt(M);sWave.push(s);
+          } else if(modT==='FSK'){
+            const fi=fc+(bit%M)*(fc*.1);sWave.push(Math.cos(2*Math.PI*fi*tm));
+          } else {
+            sWave.push(I*Math.cos(2*Math.PI*fc*tm)-Q*Math.sin(2*Math.PI*fc*tm));
+          }
+        }
+      }
+    }
+
+    // Plot 1: constellation
+    Plotly.react(r1.current,[
+      {x:symI,y:symQ,mode:'markers',name:'Ideální',marker:{symbol:'x',size:10,color:'#94a3b8',line:{width:1.5}}},
+      {x:noisyI,y:noisyQ,mode:'markers',name:'Přijato',marker:{color:'#2563eb',size:5,opacity:.7}}
+    ],{...mkL('Konstelační diagram I-Q','I','Q'),yaxis:{...mkL('').yaxis,scaleanchor:'x'}},CFG);
+
+    // Plot 2: time waveform
+    Plotly.react(r2.current,[{x:tWave,y:sWave,mode:'lines',line:{color:'#7c3aed',width:1.5},name:'s(t)'}],mkL('Časový průběh (20 symbolů)','t [s]','s(t)'),CFG);
+
+    // Plot 3: power spectrum
+    const Nfft=nextPow2(sWave.length);const sP=new Float64Array(Nfft);
+    for(let i=0;i<sWave.length;i++)sP[i]=sWave[i];
+    const sp=computeSpectrum(sP,fs);
+    const ci=sp.freqs.findIndex(f=>f>fs/2*.9)||sp.freqs.length;
+    Plotly.react(r3.current,[...stemTrace(sp.freqs.slice(0,ci),sp.mags.slice(0,ci),'#dc2626','|S(f)|')],mkL('Magnitudové spektrum signálu','f [Hz]','|S(f)|'),CFG);
+
+    // Plot 4: eye diagram OR phase spectrum
+    if(showEye){
+      const eyeX=[],eyeY=[];const Nsym=sps;
+      for(let i=2;i<Math.min(80,Math.floor(sWave.length/Nsym)-1);i++){
+        for(let k=0;k<2*Nsym;k++){eyeX.push(k/fs);eyeY.push(sWave[i*Nsym+k]||0);}
+        eyeX.push(null);eyeY.push(null);
+      }
+      Plotly.react(r4.current,[{x:eyeX,y:eyeY,mode:'lines',line:{color:'#16a34a',width:.8},opacity:.5,showlegend:false}],
+        mkL('Eye diagram (detekční diagram)','t [s]','s(t)'),CFG);
+    } else {
+      Plotly.react(r4.current,stemTrace(sp.freqs.slice(0,ci),sp.phases.slice(0,ci),'#f59e0b','∠S(f)'),mkL('Fázové spektrum ∠S(f)','f [Hz]','Fáze [rad]'),CFG);
+    }
+  },[modT,M,noise,fc,sps,showEye]);
+
+  const bitsPerSym=(Math.log2(M)).toFixed(0);
+  const spectralEff={OOK:'0.5',ASK:'~1',PSK:(Math.log2(M)).toFixed(1),FSK:'<1',QAM:(Math.log2(M)).toFixed(1),APSK:(Math.log2(M)).toFixed(1),OFDM:`${Math.log2(M)} (multichan.)`};
+  return(
+    <div className="flex h-full overflow-hidden">
+      <div className="w-72 flex-shrink-0 overflow-y-auto p-2 space-y-1">
+        <div className="sbox"><Hdr q={14} title="Digitální modulace" badge="PMZS" color="b-red"/>
+          <div className="lbl">Modulace</div>
+          <select value={modT} onChange={e=>setModT(e.target.value)} className="mb-2">
+            <option value="OOK">OOK — On-Off Keying</option>
+            <option value="ASK">ASK — Amplitude Shift</option>
+            <option value="PSK">PSK — Phase Shift</option>
+            <option value="FSK">FSK — Frequency Shift</option>
+            <option value="QAM">QAM — Quadrature Amplitude</option>
+            <option value="APSK">APSK — Amplitude Phase Shift</option>
+            <option value="OFDM">OFDM — Orthogonal FDM</option>
+          </select>
+          <div className="lbl">Stavovost M</div>
+          <select value={M} onChange={e=>setM(+e.target.value)} className="mb-2">
+            {[2,4,8,16,64].map(v=><option key={v} value={v}>{v} — {Math.log2(v).toFixed(0)} bit/symbol</option>)}
+          </select>
+          <Sl label="Šum AWGN σ" val={noise} set={setNoise} min={0} max={1.5} step={.05} col="#dc2626"/>
+          <Sl label="Nosná fc [Hz]" val={fc} set={setFc} min={1} max={40} step={1} col="#2563eb"/>
+          <Sl label="Vzorků/symbol (sps)" val={sps} set={setSps} min={4} max={20} step={2} col="#16a34a"/>
+          <div className="lbl mt-1">Graf 4</div>
+          <Row><TBtn label="Fázové spektrum" active={!showEye} onClick={()=>setShowEye(false)}/><TBtn label="Eye diagram" active={showEye} onClick={()=>setShowEye(true)}/></Row>
+          <div className="text-xs text-slate-500 mt-2 space-y-1">
+            <div>Bit/symbol: <b>{bitsPerSym}</b></div>
+            <div>Spektrální efektivita: <b>{spectralEff[modT]}</b> bit/s/Hz</div>
+          </div>
+        </div>
+        <div className="tbox">
+          <div className="font-bold text-blue-900 mb-1">Matematický model</div>
+          <Tex block math="s(t)=I\cos\omega_c t - Q\sin\omega_c t"/>
+          {modT==='QAM'&&<Tex block math="M\text{-QAM: }\sqrt{M}\times\sqrt{M}\ \text{mřížka}"/>}
+          {modT==='PSK'&&<Tex block math="\phi_k=\frac{2\pi k}{M},\;k=0,\ldots,M{-}1"/>}
+          {modT==='FSK'&&<Tex block math="f_k=f_c+k\cdot\Delta f,\;k=0,\ldots,M{-}1"/>}
+          {modT==='OFDM'&&<Tex block math="s(t)=\sum_{k=0}^{N-1}d_k e^{j2\pi f_k t}"/>}
+        </div>
+        <div className="tbox tbox-amber text-xs text-amber-800">⚠ <b>Eye diagram:</b> Přepni na Eye diagram a sleduj, jak šum zavírá "oko". Větší M = citlivější na šum — sleduj konstelační diagram.</div>
+      </div>
+      <Grid4 r1={r1} r2={r2} r3={r3} r4={r4}/>
+    </div>
+  );
+};
+
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// APP — Hlavní aplikace s navigací
+// ═══════════════════════════════════════════════════════════════════════════════
+const TABS=[
+  {id:1,label:'8: Okenní funkce',color:'#2563eb'},
+  {id:2,label:'9: Analýzy signálu',color:'#7c3aed'},
+  {id:3,label:'10: Spektra & Nyquist',color:'#16a34a'},
+  {id:4,label:'11: Analog. modulace',color:'#d97706'},
+  {id:5,label:'12: Zpracování signálu',color:'#dc2626'},
+  {id:6,label:'13: Převodové metody',color:'#0891b2'},
+  {id:7,label:'14: Digitální modulace',color:'#be185d'},
+];
+
+const App=()=>{
+  const[page,setPage]=useState(1);
+  const tab=TABS.find(t=>t.id===page);
+  return(
+    <div className="h-full flex flex-col bg-slate-100">
+      {/* Header */}
+      <div className="bg-white border-b border-slate-200 shadow-sm flex-shrink-0">
+        <div className="flex items-center justify-between gap-3 px-3 py-1 border-b border-slate-100">
+          <div className="flex items-center min-w-0">
+            <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">PMZS — Edukativní demonstrátor</span>
+            <span className="ml-2 text-xs text-slate-300">|</span>
+            <span className="ml-2 text-xs text-slate-400 truncate">VŠB-TUO · Řídicí a informační systémy · 2026</span>
+          </div>
+          <a href="index.html" className="flex-shrink-0 inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 hover:bg-slate-100 hover:border-slate-300 transition-colors">
+            <span aria-hidden="true">←</span>
+            Zpět na index
+          </a>
+        </div>
+        <div className="flex overflow-x-auto">
+          {TABS.map(t=>(
+            <button key={t.id} onClick={()=>setPage(t.id)}
+              className={`tab-btn flex-shrink-0 ${page===t.id?'active':''}`}
+              style={page===t.id?{borderBottomColor:t.color,color:t.color,background:`${t.color}14`}:{}}
+            >{t.label}</button>
+          ))}
+        </div>
+      </div>
+      {/* Content */}
+      <div className="flex-1 overflow-hidden min-h-0">
+        {page===1&&<Page1/>}
+        {page===2&&<Page2/>}
+        {page===3&&<Page3/>}
+        {page===4&&<Page4/>}
+        {page===5&&<Page5/>}
+        {page===6&&<Page6/>}
+        {page===7&&<Page7/>}
+      </div>
+    </div>
+  );
+};
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
