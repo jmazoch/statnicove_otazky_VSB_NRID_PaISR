@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 350" class="w-full">
+  <!-- LEVÁ ČÁST: PRACOVNÍ PROUD -->
+  <g transform="translate(50, 20)">
+    <text x="150" y="20" font-family="sans-serif" font-weight="bold" font-size="16" fill="#1f2937" text-anchor="middle">Pracovní proud (50 Hz)</text>
+    <text x="150" y="40" font-family="sans-serif" font-size="14" fill="#4b5563" text-anchor="middle">Užitečný výkon – Proudy jdou proti sobě</text>
+    <circle cx="150" cy="180" r="70" fill="none" stroke="#9ca3af" stroke-width="30"/>
+    <path d="M 10 140 L 90 140 Q 110 140 110 160 Q 110 180 90 180 Q 70 180 70 160 Q 70 140 90 140" fill="none" stroke="#2563eb" stroke-width="4"/>
+    <path d="M 90 140 Q 130 140 130 180 Q 130 220 90 220 Q 50 220 50 180 Q 50 140 90 140 L 290 140" fill="none" stroke="#2563eb" stroke-width="4"/>
+    <path d="M 290 220 L 210 220 Q 190 220 190 200 Q 190 180 210 180 Q 230 180 230 200 Q 230 220 210 220" fill="none" stroke="#16a34a" stroke-width="4"/>
+    <path d="M 210 220 Q 170 220 170 180 Q 170 140 210 140 Q 250 140 250 180 Q 250 220 210 220 L 10 220" fill="none" stroke="#16a34a" stroke-width="4"/>
+    <polygon points="40,135 50,140 40,145" fill="#2563eb"/>
+    <polygon points="260,215 250,220 260,225" fill="#16a34a"/>
+    <path d="M 130 120 A 80 80 0 0 1 230 180" fill="none" stroke="#2563eb" stroke-width="2" stroke-dasharray="5,5"/>
+    <polygon points="230,180 225,170 235,170" fill="#2563eb"/>
+    <path d="M 170 240 A 80 80 0 0 1 70 180" fill="none" stroke="#16a34a" stroke-width="2" stroke-dasharray="5,5"/>
+    <polygon points="70,180 75,190 65,190" fill="#16a34a"/>
+    <text x="150" y="310" font-family="sans-serif" font-weight="bold" font-size="16" fill="#047857" text-anchor="middle">Toky se vyruší (Φ = 0)</text>
+    <text x="150" y="330" font-family="sans-serif" font-size="14" fill="#047857" text-anchor="middle">Nízká impedance = Jádro se nepřesytí</text>
+  </g>
+  <line x1="400" y1="20" x2="400" y2="330" stroke="#e5e7eb" stroke-width="2" stroke-dasharray="10,5"/>
+  <!-- PRAVÁ ČÁST: RUŠIVÝ PROUD -->
+  <g transform="translate(450, 20)">
+    <text x="150" y="20" font-family="sans-serif" font-weight="bold" font-size="16" fill="#1f2937" text-anchor="middle">Soufázové rušení (Vysoké frekvence)</text>
+    <text x="150" y="40" font-family="sans-serif" font-size="14" fill="#4b5563" text-anchor="middle">Rušivý šum – Proudy jdou stejným směrem</text>
+    <circle cx="150" cy="180" r="70" fill="none" stroke="#fca5a5" stroke-width="30"/>
+    <path d="M 10 140 L 90 140 Q 110 140 110 160 Q 110 180 90 180 Q 70 180 70 160 Q 70 140 90 140" fill="none" stroke="#dc2626" stroke-width="4"/>
+    <path d="M 90 140 Q 130 140 130 180 Q 130 220 90 220 Q 50 220 50 180 Q 50 140 90 140 L 290 140" fill="none" stroke="#dc2626" stroke-width="4"/>
+    <path d="M 10 220 L 210 220 Q 250 220 250 180 Q 250 140 210 140 Q 170 140 170 180 Q 170 220 210 220" fill="none" stroke="#dc2626" stroke-width="4"/>
+    <path d="M 210 220 Q 230 220 230 200 Q 230 180 210 180 Q 190 180 190 200 Q 190 220 210 220 L 290 220" fill="none" stroke="#dc2626" stroke-width="4"/>
+    <polygon points="40,135 50,140 40,145" fill="#dc2626"/>
+    <polygon points="40,215 50,220 40,225" fill="#dc2626"/>
+    <path d="M 120 120 A 80 80 0 0 1 230 180" fill="none" stroke="#dc2626" stroke-width="3" stroke-dasharray="5,5"/>
+    <polygon points="230,180 225,170 235,170" fill="#dc2626"/>
+    <path d="M 70 180 A 80 80 0 0 0 180 240" fill="none" stroke="#dc2626" stroke-width="3" stroke-dasharray="5,5"/>
+    <polygon points="180,240 170,235 170,245" fill="#dc2626"/>
+    <text x="150" y="310" font-family="sans-serif" font-weight="bold" font-size="16" fill="#b91c1c" text-anchor="middle">Toky se sčítají (Φ = Max)</text>
+    <text x="150" y="330" font-family="sans-serif" font-size="14" fill="#b91c1c" text-anchor="middle">Vysoká impedance tlumí rušení!</text>
+  </g>
+</svg>
