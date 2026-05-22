@@ -61,6 +61,29 @@ function computeFFT(re,im){
 
 function nextPow2(n){let p=1;while(p<n)p*=2;return p;}
 
+function computeBilateralSpectrum(sig,fs){
+  const N=sig.length;
+  const re=Float64Array.from(sig),im=new Float64Array(N);
+  computeFFT(re,im);
+  const freqs=[],mags=[],phases=[];
+  for(let i=0;i<N;i++){
+    const k=(i+N/2)%N;
+    freqs.push((i-N/2)*fs/N);
+    const mag=Math.sqrt(re[k]*re[k]+im[k]*im[k])/N;
+    mags.push(mag);
+    phases.push(mag>1e-5?Math.atan2(im[k],re[k]):null);
+  }
+  return{freqs,mags,phases};
+}
+
+const filterBilateral=(spec,fmax)=>{
+  const fr=[],mg=[],ph=[];
+  for(let i=0;i<spec.freqs.length;i++){
+    if(Math.abs(spec.freqs[i])<=fmax){fr.push(spec.freqs[i]);mg.push(spec.mags[i]);ph.push(spec.phases[i]);}
+  }
+  return{freqs:fr,mags:mg,phases:ph};
+};
+
 function computeSpectrum(sig,fs){
   const N=sig.length;
   const re=Float64Array.from(sig),im=new Float64Array(N);
@@ -191,32 +214,18 @@ const Page1=()=>{
       {x:xT,y:wLin,mode:'markers',marker:{color:'#16a34a',size:4},name:`wO[n] — ${win}`}
     ],mkL(`Tvar okna: ${win.charAt(0).toUpperCase()+win.slice(1)}`,xl,'wO[n]'),CFG);
 
-    // Plot 3: magnitude spectrum before/after window
-    const spO=computeSpectrum(sO,fs),spW=computeSpectrum(sW,fs);
-    const fcut=Math.min(spW.freqs.length,Math.floor(f2*3/fs*N)+5);
+    // Plot 3: bilateral amplitude spectrum before/after window
+    const bilO=computeBilateralSpectrum(sO,fs),bilW=computeBilateralSpectrum(sW,fs);
+    const fmaxBil1=Math.min(fs/2,f2*3);
+    const bO=filterBilateral(bilO,fmaxBil1),bW=filterBilateral(bilW,fmaxBil1);
     Plotly.react(r3.current,[
-      ...stemTrace(spO.freqs.slice(0,fcut),spO.mags.slice(0,fcut),'#94a3b8','Bez okna'),
-      ...stemTrace(spW.freqs.slice(0,fcut),spW.mags.slice(0,fcut),'#2563eb','S oknem')
-    ],mkL('Magnitudové spektrum |Wk|','f [Hz]','|Wk|'),CFG);
+      ...stemTrace(bO.freqs,bO.mags,'#94a3b8','Bez okna'),
+      ...stemTrace(bW.freqs,bW.mags,'#2563eb','S oknem')
+    ],mkL('Oboustranné ampl. spektrum |X(f)|','f [Hz]','|X(f)|'),CFG);
 
-    // Plot 4: Welch averaged power
-    const step=Math.max(1,Math.floor(N*(1-ovlp/100)));
-    const nseg=Math.floor((NTOT-N)/step)+1;
-    const sumP=new Float64Array(N/2+1);
-    for(let sg=0;sg<nseg;sg++){
-      const st=sg*step,re=new Float64Array(N),im=new Float64Array(N);
-      for(let i=0;i<N;i++)re[i]=s[st+i]*wArr[i];
-      computeFFT(re,im);
-      for(let k=0;k<=N/2;k++){let m=Math.sqrt(re[k]*re[k]+im[k]*im[k])/N*(k>0&&k<N/2?2:1);sumP[k]+=m*m;}
-    }
-    const wf=[],wp=[];
-    for(let k=0;k<=N/2;k++){const f=k*fs/N;if(f>fs*.4)break;wf.push(f);wp.push(10*Math.log10(sumP[k]/nseg+1e-14));}
-    const{sx:psx,sy:psy}=stemXY(wf,wp);
-    Plotly.react(r4.current,[
-      {x:psx,y:psy,mode:'lines',line:{color:'#dc2626',width:1.5},showlegend:false},
-      {x:wf,y:wp,mode:'markers',marker:{color:'#dc2626',size:4},name:`Welch K=${nseg}`}
-    ],{...mkL('Welch — výkonové spektrum [dB]','f [Hz]','P [dB]'),
-      yaxis:{...mkL('').yaxis,range:[Math.max(-80,Math.min(...wp)-5),Math.max(...wp)+8]}},CFG);
+    // Plot 4: bilateral phase spectrum (windowed signal)
+    Plotly.react(r4.current,stemTrace(bW.freqs,bW.phases,'#dc2626','∠X(f) s oknem'),
+      mkL('Oboustranné fázové spektrum ∠X(f)','f [Hz]','Fáze [rad]'),CFG);
   },[disc,A1,f1,A2,f2,phi,noise,fs,N,win,ovlp]);
 
   const Nvalid=nextPow2(N);const df=disc?(fs/N).toFixed(2):'—';const fmax=disc?(fs/2.56).toFixed(1):'—';
@@ -277,7 +286,7 @@ const Page2=()=>{
     const spec=computeSpectrum(s,fs);
     const maxF=Math.min(2000,fs/2);
     const ci=spec.freqs.findIndex(f=>f>maxF)||spec.freqs.length;
-    const fr=spec.freqs.slice(0,ci),mg=spec.mags.slice(0,ci),ph=spec.phases.slice(0,ci),pw=spec.powers.slice(0,ci);
+    const fr=spec.freqs.slice(0,ci),mg=spec.mags.slice(0,ci);
 
     const Nd=Math.min(512,N);
     const xT=disc?Array.from({length:Nd},(_,i)=>i):Array.from(t).slice(0,Nd);
@@ -286,9 +295,12 @@ const Page2=()=>{
     const t1=disc?[...stemTrace(xT,sSlice,'#7c3aed','s[n]')]:[{x:xT,y:sSlice,mode:'lines',line:{color:'#7c3aed',width:1.5},name:'s(t)'}];
     Plotly.react(r1.current,t1,mkL('Časová oblast',xl,'s'),CFG);
 
-    const yMag=dbView?pw:mg;const ylMag=dbView?'|Wk| [dB]':'|Wk|';
-    Plotly.react(r2.current,stemTrace(fr,yMag,'#7c3aed','|Wk|'),mkL('Magnitudové spektrum',undefined,ylMag),CFG);
-    Plotly.react(r3.current,stemTrace(fr,ph,'#f59e0b','∠Wk [rad]'),mkL('Fázové spektrum ∠Wk',undefined,'Fáze [rad]'),CFG);
+    const bil2=computeBilateralSpectrum(s,fs);
+    const b2=filterBilateral(bil2,maxF);
+    const yMag=dbView?b2.mags.map(m=>10*Math.log10(m*m+1e-14)):b2.mags;
+    const ylMag=dbView?'|X(f)| [dB]':'|X(f)|';
+    Plotly.react(r2.current,stemTrace(b2.freqs,yMag,'#7c3aed','|X(f)|'),mkL('Oboustranné ampl. spektrum',undefined,ylMag),CFG);
+    Plotly.react(r3.current,stemTrace(b2.freqs,b2.phases,'#f59e0b','∠X(f)'),mkL('Oboustranné fázové spektrum',undefined,'Fáze [rad]'),CFG);
 
     const isFull=oct==='1/1';
     const cFreqs=isFull?[31.5,63,125,250,500,1000,2000,4000]:[25,31.5,40,50,63,80,100,125,160,200,250,315,400,500,630,800,1000,1250,1600,2000];
@@ -348,9 +360,6 @@ const Page3=()=>{
     for(let i=0;i<Ncont;i++){tCont[i]=i/1000;sCont[i]=A*Math.cos(2*Math.PI*f*tCont[i]+phiR);}
     const tDisc=new Float64Array(N),sDisc=new Float64Array(N);
     for(let i=0;i<N;i++){tDisc[i]=i/fs;sDisc[i]=A*Math.cos(2*Math.PI*f*tDisc[i]+phiR);}
-    const spec=computeSpectrum(sDisc,fs);
-    const maxF=fs/2;const ci=spec.freqs.findIndex(fx=>fx>maxF*1.01)||spec.freqs.length;
-    const fr=spec.freqs.slice(0,ci),mg=spec.mags.slice(0,ci),ph=spec.phases.slice(0,ci),pw=spec.powers.slice(0,ci);
     const alias=fs<2*f;const fAlias=alias?Math.abs(fs-f):null;
     const Nd=Math.min(200,N);
     const tSlice=Array.from(tDisc).slice(0,Nd);
@@ -365,19 +374,33 @@ const Page3=()=>{
     ];
     Plotly.react(r1.current,t1,mkL('Vzorkování v čase'+(alias?' ⚠ ALIASING!':''),'t [s]','s'),CFG);
 
-    // Magnitude spectrum with Nyquist line and alias annotation
-    const shapes=[{type:'line',x0:fs/2,x1:fs/2,y0:0,y1:Math.max(...mg)*1.1,line:{color:'#ef4444',width:1.5,dash:'dot'}}];
-    const annotations=[{x:fs/2,y:Math.max(...mg)*1.1,text:'fN=fs/2',showarrow:false,font:{size:8,color:'#ef4444'}}];
-    if(alias&&fAlias)shapes.push({type:'line',x0:fAlias,x1:fAlias,y0:0,y1:Math.max(...mg)*0.8,line:{color:'#f59e0b',width:1.5,dash:'dot'}});
-    Plotly.react(r2.current,[...stemTrace(fr,mg,'#2563eb','|Wk|')],
-      {...mkL('Magnitudové spektrum |Wk|'+(alias?' ⚠ aliasing':''),'f [Hz]','|Wk|'),shapes,annotations},CFG);
+    // Bilateral spectrum
+    const bil3=computeBilateralSpectrum(sDisc,fs);
+    const b3=filterBilateral(bil3,fs/2);
+    const mxM3=Math.max(...b3.mags,1e-10);
+    const shapes3=[
+      {type:'line',x0:fs/2,x1:fs/2,y0:0,y1:mxM3*1.2,line:{color:'#ef4444',width:1.5,dash:'dot'}},
+      {type:'line',x0:-fs/2,x1:-fs/2,y0:0,y1:mxM3*1.2,line:{color:'#ef4444',width:1.5,dash:'dot'}}
+    ];
+    const annots3=[
+      {x:fs/2,y:mxM3*1.25,text:'+fN',showarrow:false,font:{size:8,color:'#ef4444'}},
+      {x:-fs/2,y:mxM3*1.25,text:'−fN',showarrow:false,font:{size:8,color:'#ef4444'}}
+    ];
+    if(alias&&fAlias){
+      shapes3.push({type:'line',x0:fAlias,x1:fAlias,y0:0,y1:mxM3*.8,line:{color:'#f59e0b',width:1.5,dash:'dot'}});
+      shapes3.push({type:'line',x0:-fAlias,x1:-fAlias,y0:0,y1:mxM3*.8,line:{color:'#f59e0b',width:1.5,dash:'dot'}});
+    }
+    Plotly.react(r2.current,[...stemTrace(b3.freqs,b3.mags,'#2563eb','|X(f)|')],
+      {...mkL('Oboustranné ampl. spektrum |X(f)|'+(alias?' ⚠ aliasing':''),'f [Hz]','|X(f)|'),shapes:shapes3,annotations:annots3},CFG);
 
-    Plotly.react(r3.current,stemTrace(fr,ph,'#f59e0b','∠Wk [rad]'),
-      mkL('Fázové spektrum ∠Wk','f [Hz]','Fáze [rad]'),CFG);
+    Plotly.react(r3.current,stemTrace(b3.freqs,b3.phases,'#f59e0b','∠X(f)'),
+      mkL('Oboustranné fázové spektrum ∠X(f)','f [Hz]','Fáze [rad]'),CFG);
 
-    Plotly.react(r4.current,stemTrace(fr,pw,'#7c3aed','P [dB]'),
-      {...mkL('Výkonové spektrum P [dB]','f [Hz]','P [dB]'),
-        yaxis:{...mkL('').yaxis,range:[Math.max(-80,Math.min(...pw.filter(v=>v>-80))-5),Math.max(...pw)+8]}},CFG);
+    const b3pw=b3.mags.map(m=>10*Math.log10(m*m+1e-14));
+    const validPw3=b3pw.filter(v=>v>-80);
+    Plotly.react(r4.current,stemTrace(b3.freqs,b3pw,'#7c3aed','P [dB]'),
+      {...mkL('Oboustranné výkonové spektrum P [dB]','f [Hz]','P [dB]'),
+        yaxis:{...mkL('').yaxis,range:[Math.max(-80,(validPw3.length?Math.min(...validPw3):0)-5),Math.max(...b3pw)+8]}},CFG);
   },[disc,A,f,phi,fs,N]);
 
   const alias=fs<2*f;
@@ -452,20 +475,21 @@ const Page4=()=>{
     if(mod==='AM'){t2Traces.push({x:tS,y:Array.from(envelope).slice(0,Nd),mode:'lines',line:{color:'#dc2626',width:1.5,dash:'dash'},name:'Obálka'});t2Traces.push({x:tS,y:Array.from(envelope).slice(0,Nd).map(v=>-v),mode:'lines',line:{color:'#dc2626',width:1.5,dash:'dash'},showlegend:false});}
     Plotly.react(r2.current,t2Traces,mkL(`Modulovaný signál s(t) — ${mod}`,'t [s]','s(t)'),CFG);
 
-    // Plot 3: magnitude spectrum with annotations
-    const spec=computeSpectrum(s,fs);
-    const maxF=fc*2.5;const ci=spec.freqs.findIndex(f=>f>maxF)||spec.freqs.length;
-    const fr=spec.freqs.slice(0,ci),mg=spec.mags.slice(0,ci),ph=spec.phases.slice(0,ci),pw=spec.powers.slice(0,ci);
-    const annots=[
-      {x:fc,y:Math.max(...mg)*1.05,text:`fc=${fc}Hz`,showarrow:false,font:{size:8,color:'#2563eb'}},
-      {x:fc+fm,y:Math.max(...mg)*.6,text:`fc+fm`,showarrow:false,font:{size:8,color:'#dc2626'}},
-      {x:Math.max(0,fc-fm),y:Math.max(...mg)*.6,text:`fc-fm`,showarrow:false,font:{size:8,color:'#dc2626'}}
+    // Plot 3: bilateral amplitude spectrum with annotations
+    const bil4=computeBilateralSpectrum(s,fs);
+    const b4=filterBilateral(bil4,fc*2.5);
+    const mxM4=Math.max(...b4.mags,1e-10);
+    const annots4=[
+      {x:fc,y:mxM4*1.1,text:`+fc`,showarrow:false,font:{size:8,color:'#2563eb'}},
+      {x:-fc,y:mxM4*1.1,text:`−fc`,showarrow:false,font:{size:8,color:'#2563eb'}},
+      {x:fc+fm,y:mxM4*.7,text:`fc+fm`,showarrow:false,font:{size:8,color:'#dc2626'}},
+      {x:fc-fm,y:mxM4*.7,text:`fc−fm`,showarrow:false,font:{size:8,color:'#dc2626'}}
     ];
-    Plotly.react(r3.current,[...stemTrace(fr,mg,'#2563eb','|Wk|')],
-      {...mkL('Magnitudové spektrum |Wk|','f [Hz]','|Wk|'),annotations:annots},CFG);
+    Plotly.react(r3.current,[...stemTrace(b4.freqs,b4.mags,'#2563eb','|X(f)|')],
+      {...mkL('Oboustranné ampl. spektrum |X(f)|','f [Hz]','|X(f)|'),annotations:annots4},CFG);
 
-    // Plot 4: Phase spectrum
-    Plotly.react(r4.current,stemTrace(fr,ph,'#f59e0b','∠Wk'),mkL('Fázové spektrum ∠Wk','f [Hz]','Fáze [rad]'),CFG);
+    // Plot 4: bilateral phase spectrum
+    Plotly.react(r4.current,stemTrace(b4.freqs,b4.phases,'#f59e0b','∠X(f)'),mkL('Oboustranné fázové spektrum ∠X(f)','f [Hz]','Fáze [rad]'),CFG);
   },[disc,mod,Am,fm,phiM,Ac,fc,k,kf]);
 
   const showK=mod==='AM'||mod==='DSB-SC'||mod==='PM';
@@ -593,13 +617,15 @@ const Page5=()=>{
     }
     Plotly.react(r2.current,t2,mkL('Výstupní signál y(t)','t [s]','Amplituda'),CFG);
 
-    const specI=computeSpectrum(inp,fs),specO=computeSpectrum(out,fs);
-    const maxF=block==='mixer'?(fc+f2)*2:fc*3;
-    const ci=Math.min(specI.freqs.findIndex(f=>f>maxF)||999,Math.floor(N/2));
-    Plotly.react(r3.current,[...stemTrace(specI.freqs.slice(0,ci),specI.mags.slice(0,ci),'#64748b','|X(f)|')],
-      mkL('Magnitudové spektrum vstupu','f [Hz]','|Wk|'),CFG);
-    Plotly.react(r4.current,[...stemTrace(specO.freqs.slice(0,ci),specO.mags.slice(0,ci),'#2563eb','|Y(f)|')],
-      mkL('Magnitudové spektrum výstupu','f [Hz]','|Wk|'),CFG);
+    const fmx5=block==='mixer'?(fc+f2)*2:fc*3;
+    const bil5I=computeBilateralSpectrum(inp,fs),bil5O=computeBilateralSpectrum(out,fs);
+    const b5I=filterBilateral(bil5I,fmx5),b5O=filterBilateral(bil5O,fmx5);
+    Plotly.react(r3.current,[
+      ...stemTrace(b5I.freqs,b5I.mags,'#64748b','|X(f)| vstup'),
+      ...stemTrace(b5O.freqs,b5O.mags,'#2563eb','|Y(f)| výstup')
+    ],mkL('Oboustranné ampl. spektrum vstup/výstup','f [Hz]','Amplituda'),CFG);
+    Plotly.react(r4.current,stemTrace(b5O.freqs,b5O.phases,'#f59e0b','∠Y(f) výstup'),
+      mkL('Oboustranné fázové spektrum výstupu','f [Hz]','Fáze [rad]'),CFG);
   },[disc,block,Am,fm,Ac,fc,clipLvl,f2,A2,RC,kf,refPhase]);
 
   const blockNames={clipper:'Omezovač (Clipper)',mixer:'Směšovač (Mixer)',envelope:'Detektor obálky',fm_det:'Detektor FM signálu',mult:'Multiplikativní detektor'};
@@ -697,11 +723,13 @@ const Page6=()=>{
       Plotly.react(r2.current,[{x:hx,y:hy,type:'bar',marker:{color:'#7c3aed'},name:'Histogram'}],mkL('Histogram výstupního signálu','Amplitude','Počet'),CFG);
     }
 
-    // Plot 3 & 4: spectra
-    const spM=computeSpectrum(m,fs),spS=computeSpectrum(s,fs);
-    const maxF=Math.min(fp*8,fs/2);const ci=spM.freqs.findIndex(f=>f>maxF)||spM.freqs.length;
-    Plotly.react(r3.current,[...stemTrace(spM.freqs.slice(0,ci),spM.mags.slice(0,ci),'#16a34a','|M(f)|')],mkL('Spektrum zprávy m(t)','f [Hz]','|Wk|'),CFG);
-    Plotly.react(r4.current,[...stemTrace(spS.freqs.slice(0,ci),spS.mags.slice(0,ci),'#2563eb',`|S(f)| ${modT}`)],mkL(`Spektrum ${modT} signálu`,'f [Hz]','|Wk|'),CFG);
+    // Plot 3 & 4: bilateral spectra
+    const bil6=computeBilateralSpectrum(s,fs);
+    const b6=filterBilateral(bil6,Math.min(fp*8,fs/2));
+    Plotly.react(r3.current,[...stemTrace(b6.freqs,b6.mags,'#2563eb',`|S(f)| ${modT}`)],
+      mkL(`Oboustranné ampl. spektrum ${modT}`,'f [Hz]','|S(f)|'),CFG);
+    Plotly.react(r4.current,stemTrace(b6.freqs,b6.phases,'#f59e0b',`∠S(f) ${modT}`),
+      mkL(`Oboustranné fázové spektrum ${modT}`,'f [Hz]','Fáze [rad]'),CFG);
   },[disc,modT,Am,fm,phi,fp,bits]);
 
   const snrTh=(6.02*bits+1.76).toFixed(1);
@@ -791,14 +819,15 @@ const Page7=()=>{
     // Plot 2: time waveform
     Plotly.react(r2.current,[{x:tWave,y:sWave,mode:'lines',line:{color:'#7c3aed',width:1.5},name:'s(t)'}],mkL('Časový průběh (20 symbolů)','t [s]','s(t)'),CFG);
 
-    // Plot 3: power spectrum
+    // Plot 3: bilateral amplitude spectrum
     const Nfft=nextPow2(sWave.length);const sP=new Float64Array(Nfft);
     for(let i=0;i<sWave.length;i++)sP[i]=sWave[i];
-    const sp=computeSpectrum(sP,fs);
-    const ci=sp.freqs.findIndex(f=>f>fs/2*.9)||sp.freqs.length;
-    Plotly.react(r3.current,[...stemTrace(sp.freqs.slice(0,ci),sp.mags.slice(0,ci),'#dc2626','|S(f)|')],mkL('Magnitudové spektrum signálu','f [Hz]','|S(f)|'),CFG);
+    const bil7=computeBilateralSpectrum(sP,fs);
+    const b7=filterBilateral(bil7,fs/2*.9);
+    Plotly.react(r3.current,[...stemTrace(b7.freqs,b7.mags,'#dc2626','|S(f)|')],
+      mkL('Oboustranné ampl. spektrum signálu','f [Hz]','|S(f)|'),CFG);
 
-    // Plot 4: eye diagram OR phase spectrum
+    // Plot 4: eye diagram OR bilateral phase spectrum
     if(showEye){
       const eyeX=[],eyeY=[];const Nsym=sps;
       for(let i=2;i<Math.min(80,Math.floor(sWave.length/Nsym)-1);i++){
@@ -808,7 +837,8 @@ const Page7=()=>{
       Plotly.react(r4.current,[{x:eyeX,y:eyeY,mode:'lines',line:{color:'#16a34a',width:.8},opacity:.5,showlegend:false}],
         mkL('Eye diagram (detekční diagram)','t [s]','s(t)'),CFG);
     } else {
-      Plotly.react(r4.current,stemTrace(sp.freqs.slice(0,ci),sp.phases.slice(0,ci),'#f59e0b','∠S(f)'),mkL('Fázové spektrum ∠S(f)','f [Hz]','Fáze [rad]'),CFG);
+      Plotly.react(r4.current,stemTrace(b7.freqs,b7.phases,'#f59e0b','∠S(f)'),
+        mkL('Oboustranné fázové spektrum ∠S(f)','f [Hz]','Fáze [rad]'),CFG);
     }
   },[modT,M,noise,fc,sps,showEye]);
 
