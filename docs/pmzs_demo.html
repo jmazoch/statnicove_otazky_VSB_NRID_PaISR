@@ -437,7 +437,7 @@ const Page4=()=>{
   const[mod,setMod]=useState('AM');
   const[Am,setAm]=useState(1.0);const[fm,setFm]=useState(5);const[phiM,setPhiM]=useState(0);
   const[Ac,setAc]=useState(1.0);const[fc,setFc]=useState(50);
-  const[k,setK]=useState(1.0);const[kf,setKf]=useState(50);
+  const[k,setK]=useState(0.5);const[kf,setKf]=useState(50);
   const[fs]=useState(1024);const[N]=useState(2048);
   const r1=useRef(),r2=useRef(),r3=useRef(),r4=useRef();
 
@@ -458,7 +458,7 @@ const Page4=()=>{
         case'SSB-AM':s[n]=m[n]*Math.cos(2*Math.PI*fc*t[n])-mH[n]*Math.sin(2*Math.PI*fc*t[n]);break;
         case'QM':s[n]=m[n]*Math.cos(2*Math.PI*fc*t[n])+Am*Math.sin(2*Math.PI*(fm*.8)*t[n])*Math.sin(2*Math.PI*fc*t[n]);break;
         case'PM':s[n]=Ac*Math.cos(2*Math.PI*fc*t[n]+k*Math.PI*(m[n]/Am));break;
-        case'FM':s[n]=Ac*Math.cos(2*Math.PI*fc*t[n]+2*Math.PI*kf*intAcc/fs);break;
+        case'FM':s[n]=Ac*Math.cos(2*Math.PI*fc*t[n]+2*Math.PI*kf*intAcc);break;
       }
     }
     const Nd=Math.min(400,N);const tS=Array.from(t).slice(0,Nd);
@@ -475,16 +475,25 @@ const Page4=()=>{
     if(mod==='AM'){t2Traces.push({x:tS,y:Array.from(envelope).slice(0,Nd),mode:'lines',line:{color:'#dc2626',width:1.5,dash:'dash'},name:'Obálka'});t2Traces.push({x:tS,y:Array.from(envelope).slice(0,Nd).map(v=>-v),mode:'lines',line:{color:'#dc2626',width:1.5,dash:'dash'},showlegend:false});}
     Plotly.react(r2.current,t2Traces,mkL(`Modulovaný signál s(t) — ${mod}`,'t [s]','s(t)'),CFG);
 
-    // Plot 3: bilateral amplitude spectrum with annotations
+    // Plot 3: bilateral amplitude spectrum with modulation-specific annotations
     const bil4=computeBilateralSpectrum(s,fs);
     const b4=filterBilateral(bil4,fc*2.5);
     const mxM4=Math.max(...b4.mags,1e-10);
-    const annots4=[
-      {x:fc,y:mxM4*1.1,text:`+fc`,showarrow:false,font:{size:8,color:'#2563eb'}},
-      {x:-fc,y:mxM4*1.1,text:`−fc`,showarrow:false,font:{size:8,color:'#2563eb'}},
-      {x:fc+fm,y:mxM4*.7,text:`fc+fm`,showarrow:false,font:{size:8,color:'#dc2626'}},
-      {x:fc-fm,y:mxM4*.7,text:`fc−fm`,showarrow:false,font:{size:8,color:'#dc2626'}}
-    ];
+    const annots4=[];
+    const hasCarrier4=mod==='AM'||mod==='PM'||mod==='FM'||mod==='QM';
+    if(hasCarrier4){
+      annots4.push({x:fc,y:mxM4*1.15,text:`+fc`,showarrow:false,font:{size:8,color:'#2563eb'}});
+      annots4.push({x:-fc,y:mxM4*1.15,text:`−fc`,showarrow:false,font:{size:8,color:'#2563eb'}});
+    }
+    if(mod==='AM'||mod==='DSB-SC'){
+      annots4.push({x:fc+fm,y:mxM4*.75,text:`fc+fm`,showarrow:false,font:{size:8,color:'#dc2626'}});
+      annots4.push({x:fc-fm,y:mxM4*.75,text:`fc−fm`,showarrow:false,font:{size:8,color:'#dc2626'}});
+      annots4.push({x:-(fc+fm),y:mxM4*.75,text:`−(fc+fm)`,showarrow:false,font:{size:8,color:'#dc2626'}});
+      annots4.push({x:-(fc-fm),y:mxM4*.75,text:`−(fc−fm)`,showarrow:false,font:{size:8,color:'#dc2626'}});
+    } else if(mod==='SSB-AM'){
+      annots4.push({x:fc+fm,y:mxM4*.75,text:`fc+fm`,showarrow:false,font:{size:8,color:'#dc2626'}});
+      annots4.push({x:-(fc+fm),y:mxM4*.75,text:`−(fc+fm)`,showarrow:false,font:{size:8,color:'#dc2626'}});
+    }
     Plotly.react(r3.current,[...stemTrace(b4.freqs,b4.mags,'#2563eb','|X(f)|')],
       {...mkL('Oboustranné ampl. spektrum |X(f)|','f [Hz]','|X(f)|'),annotations:annots4},CFG);
 
@@ -492,7 +501,7 @@ const Page4=()=>{
     Plotly.react(r4.current,stemTrace(b4.freqs,b4.phases,'#f59e0b','∠X(f)'),mkL('Oboustranné fázové spektrum ∠X(f)','f [Hz]','Fáze [rad]'),CFG);
   },[disc,mod,Am,fm,phiM,Ac,fc,k,kf]);
 
-  const showK=mod==='AM'||mod==='DSB-SC'||mod==='PM';
+  const showK=mod==='AM'||mod==='PM';
   const showKf=mod==='FM';
   const BT=mod==='FM'?(2*(kf+fm)).toFixed(1):'—';
   const modIdx=mod==='AM'?(k*Am/Ac).toFixed(2):'—';
