@@ -224,7 +224,7 @@ DSB-SC, SSB-SC, QM, PM, FM). <br>
     <h3>2.2 DSB-SC (Double-Sideband Suppressed-Carrier)</h3>
     <p>Komplexní obálka: <span class="math"><i>g(t)</i> = <i>m(t)</i></span>. Nosná vlna chybí. Při průchodu nulu se fáze otočí o 180&deg; (&pi;), což se projeví i ve fázovém spektru.</p>
     <div class="plot-container">
-        <img id="time_dsb" alt="DSB-SC Časový průběh" />
+        <img id="time_dsb" alt="DSB-SC Časový průběh" src="transmitted-audio-signal-dsb-sc.png" data-preserve="true" style="max-width:80%;height:auto;display:block;margin:0 auto;" />
         <div class="plot-caption">Časový průběh DSB-SC. Modře je signál, červeně obálka tvořená absolutní hodnotou |m(t)|. V místě nuly dochází ke skoku fáze.</div>
     </div>
     <div class="plot-container">
@@ -308,12 +308,13 @@ DSB-SC, SSB-SC, QM, PM, FM). <br>
         window.onload = function() {
             // Pomocné funkce
             function createBase64Plot(imgId, width, height, drawLogic) {
+                var img = document.getElementById(imgId);
+                if (img && img.dataset && img.dataset.preserve === "true") return;
                 var c = document.createElement('canvas');
                 c.width = width; c.height = height;
                 var ctx = c.getContext('2d');
                 ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, width, height);
                 drawLogic(ctx, width, height);
-                var img = document.getElementById(imgId);
                 if (img) img.src = c.toDataURL('image/png');
             }
 
