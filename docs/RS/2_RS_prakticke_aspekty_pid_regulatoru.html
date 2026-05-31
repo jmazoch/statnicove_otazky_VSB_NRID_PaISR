@@ -492,6 +492,38 @@ hr.sec { border: none; border-top: 2px solid #e8eef8; margin: 36px 0; }
 
   <div class="note">Zkratka pro hlavu: podsunutí = diskretizuji soustavu a potom navrhuji digitální regulátor. Předsunutí = už mám spojitý regulátor a přepíšu ho do digitální podoby.</div>
 
+  <h3>Diskretizace PID regulátoru</h3>
+
+  <p>Pokud je navržen spojitý PID a chceme jej realizovat číslicově, nahradíme integrál a derivaci numerickými aproximacemi. Diskrétní PID se v českých textech často označuje jako <strong>PSD regulátor</strong>, protože integrál je nahrazen sumační složkou.</p>
+
+  <table>
+    <tr>
+      <th>Metoda</th>
+      <th>Substituce pro \(s\)</th>
+      <th>Vlastnosti</th>
+    </tr>
+    <tr>
+      <td>Dopředná obdélníková metoda</td>
+      <td>\[s \approx \frac{z-1}{T_s}\]</td>
+      <td>jednoduchá, může být méně stabilní; odpovídá dopředné Eulerově aproximaci</td>
+    </tr>
+    <tr>
+      <td>Zpětná obdélníková metoda</td>
+      <td>\[s \approx \frac{z-1}{T_s \cdot z}\]</td>
+      <td>robustnější než dopředná, odpovídá zpětné Eulerově aproximaci</td>
+    </tr>
+    <tr>
+      <td>Tustinova / lichoběžníková metoda</td>
+      <td>\[s \approx \frac{2}{T_s} \cdot \frac{z-1}{z+1}\]</td>
+      <td>často používaný kompromis; lépe zachovává frekvenční vlastnosti</td>
+    </tr>
+    <tr>
+      <td>Diskretizace s filtrem D</td>
+      <td>diskretizuje se celý člen \[\frac{T_d \cdot s}{T_f \cdot s + 1}\]</td>
+      <td>prakticky nutné pro šum a realizovatelnost</td>
+    </tr>
+  </table>
+
   <hr class="sec">
 
   <h2 id="s10">10. Základní struktura regulačního obvodu se vzorkováním</h2>
