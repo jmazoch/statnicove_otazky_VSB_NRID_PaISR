@@ -1,295 +1,19 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="cs">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Státnicové otázky</title>
-<style>
-  :root {
-    --bg: #f6f1e8;
-    --bg-alt: #ebe3d4;
-    --surface: rgba(255, 252, 246, 0.92);
-    --surface-strong: #fffdf8;
-    --text: #1f241f;
-    --muted: #5f665c;
-    --line: rgba(31, 36, 31, 0.12);
-    --brand: #25533b;
-    --brand-strong: #173627;
-    --accent: #c26d2c;
-    --shadow: 0 18px 55px rgba(39, 52, 43, 0.12);
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html { scroll-behavior: smooth; }
-  body {
-    font-family: Georgia, "Times New Roman", serif;
-    color: var(--text);
-    background:
-      radial-gradient(circle at top left, rgba(194, 109, 44, 0.16), transparent 34%),
-      radial-gradient(circle at right 20%, rgba(37, 83, 59, 0.12), transparent 28%),
-      linear-gradient(180deg, var(--bg), var(--bg-alt));
-    min-height: 100vh;
-    line-height: 1.7;
-  }
-  a { color: inherit; }
-  .topbar {
-    position: sticky;
-    top: 0;
-    z-index: 30;
-    backdrop-filter: blur(14px);
-    background: rgba(246, 241, 232, 0.82);
-    border-bottom: 1px solid var(--line);
-  }
-  .topbar-inner {
-    max-width: 1180px;
-    margin: 0 auto;
-    padding: 14px 20px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-  }
-  .brand {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    text-decoration: none;
-    color: var(--brand-strong);
-  }
-  .brand strong { font-size: 18px; letter-spacing: 0.02em; }
-  .brand span { font-size: 12px; color: var(--muted); }
-  .nav-toggle {
-    display: none;
-    align-items: center;
-    justify-content: center;
-    width: 46px;
-    height: 46px;
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    background: var(--surface-strong);
-    color: var(--brand-strong);
-    cursor: pointer;
-  }
-  .nav-toggle span,
-  .nav-toggle span::before,
-  .nav-toggle span::after {
-    display: block;
-    width: 20px;
-    height: 2px;
-    background: currentColor;
-    border-radius: 999px;
-    position: relative;
-    transition: transform 0.25s ease, opacity 0.25s ease;
-  }
-  .nav-toggle span::before,
-  .nav-toggle span::after { content: ""; position: absolute; left: 0; }
-  .nav-toggle span::before { top: -6px; }
-  .nav-toggle span::after { top: 6px; }
-  .nav-links { display: flex; align-items: center; gap: 10px; }
-  .nav-item { position: relative; display: flex; align-items: center; }
-  .nav-links a, .nav-item > a {
-    text-decoration: none;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 14px;
-    font-weight: 700;
-    color: var(--brand-strong);
-    padding: 10px 14px;
-    border-radius: 999px;
-    transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .nav-links a:hover, .nav-item > a:hover { background: rgba(37, 83, 59, 0.08); color: var(--brand); transform: translateY(-1px); }
-  .nav-dropdown { position: absolute; top: 100%; left: 0; background: var(--surface-strong); min-width: 220px; border-radius: 12px; border: 1px solid var(--line); box-shadow: 0 8px 24px rgba(0,0,0,0.12); display: none; flex-direction: column; gap: 0; z-index: 999; }
-  .nav-item:hover .nav-dropdown { display: flex; }
-  .nav-item.is-open .nav-dropdown { display: flex; }
-  .nav-dropdown a { padding: 10px 14px; border-radius: 0; background: transparent; margin: 0; font-size: 13px; border-bottom: 1px solid var(--line); }
-  .nav-dropdown a:last-child { border-bottom: none; }
-  .nav-dropdown a:hover { background: rgba(37, 83, 59, 0.08); }
-  .nav-item > a .nav-chevron { font-size: 10px; transition: transform 0.2s ease; }
-  @media (min-width: 821px) {
-    .nav-item > a .nav-chevron { display: none; }
-  }
-  @media (max-width: 820px) {
-    .nav-dropdown { position: static; border: none; box-shadow: none; background: rgba(37, 83, 59, 0.04); display: none; margin-top: 0; }
-  }
-  .shell { max-width: 1180px; margin: 0 auto; padding: 30px 20px 60px; }
-  .hero {
-    position: relative;
-    overflow: hidden;
-    padding: 36px;
-    border: 1px solid var(--line);
-    border-radius: 28px;
-    background: linear-gradient(180deg, rgba(255, 253, 248, 0.94), rgba(255, 248, 237, 0.9));
-    box-shadow: var(--shadow);
-  }
-  .hero::after {
-    content: "";
-    position: absolute;
-    inset: auto -8% -35% auto;
-    width: 260px;
-    height: 260px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(194, 109, 44, 0.18), transparent 66%);
-    pointer-events: none;
-  }
-  .kicker {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 7px 12px;
-    border-radius: 999px;
-    background: rgba(37, 83, 59, 0.08);
-    color: var(--brand);
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-  }
-  h1 {
-    margin-top: 16px;
-    font-size: clamp(36px, 6vw, 68px);
-    line-height: 0.97;
-    letter-spacing: -0.04em;
-    color: var(--brand-strong);
-    max-width: 9ch;
-  }
-  .lead { max-width: 760px; margin-top: 18px; font-size: 18px; color: var(--muted); }
-  .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
-  .button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 12px 18px;
-    border-radius: 999px;
-    text-decoration: none;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 14px;
-    font-weight: 700;
-    border: 1px solid transparent;
-  }
-  .button.primary { background: var(--brand-strong); color: #fffdf8; }
-  .button.secondary { background: transparent; color: var(--brand-strong); border-color: var(--line); }
-  .meta-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 24px; }
-  .meta { padding: 16px 18px; border-radius: 18px; background: rgba(255, 255, 255, 0.7); border: 1px solid var(--line); }
-  .meta span { display: block; font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
-  .meta strong { display: block; margin-top: 6px; color: var(--brand-strong); font-size: 16px; }
-  .section { margin-top: 28px; padding: 30px 0 0; }
-  .section-head { display: flex; align-items: end; justify-content: space-between; gap: 18px; margin-bottom: 16px; }
-  .section-head h2 { font-size: 28px; color: var(--brand-strong); letter-spacing: -0.02em; }
-  .section-head p { color: var(--muted); max-width: 620px; }
-  .readme { display: grid; gap: 18px; padding: 22px; border-radius: 24px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
-  .readme p { font-size: 16px; color: var(--text); }
-  .readme ol, .readme ul { padding-left: 24px; }
-  .readme ol { display: flex; flex-direction: column; gap: 10px; }
-  .readme li { font-size: 15px; line-height: 1.8; color: var(--text); text-align: justify; }
-  .readme li strong { color: var(--brand-strong); }
-  .readme ul li { margin-bottom: 4px; }
-  .readme h3 { font-size: 17px; color: var(--brand-strong); margin-top: 4px; }
-  .readme-note { padding: 16px 18px; border-left: 4px solid var(--accent); border-radius: 16px; background: rgba(194, 109, 44, 0.08); color: #6c3a13; }
-  .question-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
-  .question-card {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    padding: 20px;
-    border-radius: 22px;
-    background: var(--surface-strong);
-    border: 1px solid var(--line);
-    box-shadow: var(--shadow);
-    text-decoration: none;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-  }
-  .question-card:hover { transform: translateY(-3px); box-shadow: 0 22px 50px rgba(39, 52, 43, 0.16); }
-  .question-card.disabled { opacity: 0.5; filter: grayscale(30%); cursor: default; }
-  .question-card.disabled:hover { transform: none; box-shadow: none; }
-  .nav-links a.nav-disabled { color: var(--muted); opacity: 0.7; pointer-events: none; }
-  .question-card .tag { font-family: Arial, Helvetica, sans-serif; font-size: 12px; font-weight: 700; color: var(--brand); text-transform: uppercase; letter-spacing: 0.06em; }
-  .question-card h3 { font-size: 20px; color: var(--brand-strong); }
-  .question-card p { color: var(--muted); }
-  .footer { margin-top: 26px; color: var(--muted); font-size: 14px; text-align: center; }
-  @media (max-width: 820px) {
-    .topbar-inner { align-items: flex-start; flex-wrap: wrap; }
-    .nav-toggle { display: inline-flex; }
-    .nav-links { display: none; width: 100%; padding: 10px 0 4px; flex-direction: column; align-items: stretch; gap: 6px; }
-    .topbar.is-open .nav-links { display: flex; }
-    .topbar.is-open .nav-toggle span { transform: rotate(45deg); }
-    .topbar.is-open .nav-toggle span::before { top: 0; transform: rotate(0deg); opacity: 0; }
-    .topbar.is-open .nav-toggle span::after { top: 0; transform: rotate(-90deg); }
-    .nav-links a, .nav-item > a { padding: 12px 14px; border-radius: 16px; background: rgba(255, 255, 255, 0.72); border: 1px solid var(--line); }
-    .nav-item { flex-direction: column; align-items: stretch; }
-    .nav-item > a { border-radius: 16px; margin: 0; }
-    .nav-dropdown a { padding: 10px 14px; border-radius: 0; }
-    .nav-dropdown a:first-child { border-radius: 0 0 0 0; }
-    .nav-dropdown a:last-child { border-radius: 0 0 16px 16px; }
-    .hero { padding: 24px; border-radius: 22px; }
-    .meta-grid { grid-template-columns: 1fr; }
-    .section-head { align-items: flex-start; flex-direction: column; }
-  }
-</style>
+<link rel="icon" href="shared/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="shared/site.css">
 </head>
 <body>
 <header class="topbar" id="topbar">
   <div class="topbar-inner">
     <a class="brand" href="index.html" aria-label="Hlavní stránka">
       <strong>Státnicové otázky</strong>
-      <span>Tyto stránky slouží jako studijní podpora pro přípravu ke státnicovým okruhům VŠB-TUO v rámci ústní státní závěrečné zkoušky. Materiály jsou zaměřeny na okruhy SZZ-NŘID – Počítače a informační systémy v řízení a SZZ-NŘID – Kybernetika, 2026. Na hlavní stránce je uveden přehled vypracovaných otázek</span>
+      <span>README a přehled vypracovaných HTML otázek</span>
     </a>
-    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Otevřít menu" id="navToggle">
-      <span aria-hidden="true"></span>
-    </button>
-    <nav class="nav-links" id="site-nav">
-      <a href="index.html">Main</a>
-      <a href="#otazky">Otázky</a>
-      
-      <div class="nav-item" id="nav-rs">
-        <a href="#rs">RS (1–7) <span class="nav-chevron">▼</span></a>
-        <div class="nav-dropdown">
-          <a href="RS/1_RS_synteza_spojitech_regulacnich_obvodu.html">1. Syntéza spojitých regulačních...</a>
-          <a href="RS/2_RS_prakticke_aspekty_pid_regulatoru.html">2. Praktické aspekty PID...</a>
-          <a href="RS/3_RS_stavova_regulace.html">3. Stavová regulace</a>
-          <a href="RS/4_RS_rozvetvene_a_vicerozmerne_regulacni_obvody.html">4. Rozvětvené a vícerozměrné...</a>
-          <a href="RS/5_RS_synteza_nelinearnich_r_o.html">5. Syntéza nelineárních...</a>
-          <a href="RS/6_RS_staticka_optimalizace.html">6. Statická optimalizace</a>
-          <a href="RS/7_RS_dynamicka_optimalizace.html">7. Dynamická optimalizace</a>
-        </div>
-      </div>
-      
-      <div class="nav-item" id="nav-pmzs">
-        <a href="#pmzs">PMZS (8–14) <span class="nav-chevron">▼</span></a>
-        <div class="nav-dropdown">
-          <a href="PMZS/8_statnice_okenni_funkce.html">8. Váhové okenní funkce</a>
-          <a href="PMZS/9_statnice_frekvencni.html">9. Analýzy diskrétního signálu</a>
-          <a href="PMZS/10_frekvencni_spektra_modulace.html">10. Frekvenční spektra...</a>
-          <a href="PMZS/11_Amplitudové analogové modulace, úhlové analogové modulace.html">11. Amplitudové modulace...</a>
-          <a href="PMZS/12_Systémy pro zpracování signálu.html">12. Systémy pro zpracování...</a>
-          <a href="PMZS/13_prevody_PCM_PAM_PWM_PPM_PNM.html">13. Převod analogové...</a>
-          <a href="PMZS/14_Digitální modulace signálu.html">14. Digitální modulace</a>
-        </div>
-      </div>
-      
-      <div class="nav-item" id="nav-ms">
-        <a href="#ms">MS (15–20) <span class="nav-chevron">▼</span></a>
-        <div class="nav-dropdown">
-          <a href="MS/15_Obecné vlastnosti měřicího informačního systému.html">15. Obecné vlastnosti MIS</a>
-          <a href="MS/16_priciny_vzniku_chyb_v_mericich_informacnich_systemech.html">16. Příčiny chyb...</a>
-          <a href="MS/17_Statistické_parametry_měřícího_signálu.html">17. Statistické parametry...</a>
-          <a href="MS/18_Statické_a_dynamické_vlastnosti_MIS.html">18. Statické a dynamické...</a>
-          <a href="MS/19_Přehled základních typů drátových a bezdrátový.html">19. Drátové a bezdrátové...</a>
-          <a href="MS/20_EMC.html">20. EMC a kvalita signálu</a>
-        </div>
-      </div>
-      
-      <div class="nav-item" id="nav-paisr">
-        <a href="#paisr">PaISR <span class="nav-chevron">▼</span></a>
-        <div class="nav-dropdown">
-          <a href="PaISR/statnice_freertos.html">FreeRTOS</a>
-          <a href="PaISR/SW_Engineering.html">SWI</a>
-          <a href="PaISR/mobilni_platformy_statnice.html">Android</a>
-        </div>
-      </div>
-    </nav>
   </div>
 </header>
 <main class="shell" id="main">
@@ -299,23 +23,24 @@
     <p class="lead">Tyto stránky slouží jako studijní podpora pro přípravu ke státnicovým okruhům VŠB-TUO v rámci ústní státní závěrečné zkoušky. Materiály jsou zaměřeny na okruhy SZZ-NŘID – Počítače a informační systémy v řízení a SZZ-NŘID – Kybernetika, 2026. Na hlavní stránce je uveden přehled vypracovaných HTML otázek.</p>
     <div class="hero-actions">
       <a class="button primary" href="#otazky">Zobrazit otázky</a>
-      <a class="button secondary" href="pmzs_demo.html">Playground PMZS</a>
     </div>
+    <nav class="strip" aria-label="Předměty">
+    <a class="s-rs" href="#rs"><svg viewBox="0 0 300 130" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M0.0 122.0L12.0 122.0L12.0 122.0L13.2 121.4L14.4 119.8L15.6 117.1L16.8 113.6L18.0 109.2L19.2 104.1L20.4 98.4L21.6 92.2L22.8 85.7L24.0 78.9L25.2 72.0L26.4 65.0L27.6 58.2L28.8 51.5L30.0 45.1L31.2 39.1L32.4 33.5L33.6 28.4L34.8 23.9L36.0 19.9L37.2 16.6L38.4 13.9L39.6 11.9L40.8 10.6L42.0 9.8L43.2 9.8L44.4 10.3L45.6 11.3L46.8 12.9L48.0 14.9L49.2 17.4L50.4 20.2L51.6 23.3L52.8 26.6L54.0 30.1L55.2 33.7L56.4 37.4L57.6 41.0L58.8 44.6L60.0 48.0L61.2 51.3L62.4 54.4L63.6 57.3L64.8 59.9L66.0 62.2L67.2 64.1L68.4 65.8L69.6 67.0L70.8 68.0L72.0 68.6L73.2 68.8L74.4 68.8L75.6 68.4L76.8 67.7L78.0 66.8L79.2 65.7L80.4 64.3L81.6 62.8L82.8 61.1L84.0 59.3L85.2 57.5L86.4 55.6L87.6 53.6L88.8 51.7L90.0 49.8L91.2 48.0L92.4 46.3L93.6 44.8L94.8 43.3L96.0 42.0L97.2 40.9L98.4 39.9L99.6 39.1L100.8 38.5L102.0 38.0L103.2 37.8L104.4 37.7L105.6 37.8L106.8 38.0L108.0 38.4L109.2 39.0L110.4 39.6L111.6 40.4L112.8 41.2L114.0 42.1L115.2 43.1L116.4 44.1L117.6 45.1L118.8 46.1L120.0 47.1L121.2 48.1L122.4 49.0L123.6 49.9L124.8 50.7L126.0 51.4L127.2 52.1L128.4 52.6L129.6 53.1L130.8 53.5L132.0 53.8L133.2 54.0L134.4 54.1L135.6 54.1L136.8 54.0L138.0 53.9L139.2 53.6L140.4 53.3L141.6 53.0L142.8 52.6L144.0 52.1L145.2 51.6L146.4 51.1L147.6 50.6L148.8 50.0L150.0 49.5L151.2 49.0L152.4 48.5L153.6 48.0L154.8 47.6L156.0 47.1L157.2 46.8L158.4 46.4L159.6 46.2L160.8 45.9L162.0 45.7L163.2 45.6L164.4 45.5L165.6 45.5L166.8 45.5L168.0 45.5L169.2 45.6L170.4 45.8L171.6 45.9L172.8 46.1L174.0 46.4L175.2 46.6L176.4 46.9L177.6 47.1L178.8 47.4L180.0 47.7L181.2 48.0L182.4 48.3L183.6 48.5L184.8 48.8L186.0 49.0L187.2 49.2L188.4 49.4L189.6 49.6L190.8 49.7L192.0 49.8L193.2 49.9L194.4 50.0L195.6 50.0L196.8 50.0L198.0 50.0L199.2 50.0L200.4 49.9L201.6 49.8L202.8 49.7L204.0 49.6L205.2 49.5L206.4 49.4L207.6 49.2L208.8 49.1L210.0 48.9L211.2 48.8L212.4 48.6L213.6 48.5L214.8 48.4L216.0 48.2L217.2 48.1L218.4 48.0L219.6 47.9L220.8 47.8L222.0 47.8L223.2 47.7L224.4 47.7L225.6 47.6L226.8 47.6L228.0 47.6L229.2 47.6L230.4 47.7L231.6 47.7L232.8 47.7L234.0 47.8L235.2 47.9L236.4 47.9L237.6 48.0L238.8 48.1L240.0 48.1L241.2 48.2L242.4 48.3L243.6 48.4L244.8 48.4L246.0 48.5L247.2 48.6L248.4 48.6L249.6 48.7L250.8 48.7L252.0 48.8L253.2 48.8L254.4 48.9L255.6 48.9L256.8 48.9L258.0 48.9L259.2 48.9L260.4 48.9L261.6 48.9L262.8 48.8L264.0 48.8L265.2 48.8L266.4 48.8L267.6 48.7L268.8 48.7L270.0 48.6L271.2 48.6L272.4 48.6L273.6 48.5L274.8 48.5L276.0 48.4L277.2 48.4L278.4 48.4L279.6 48.3L280.8 48.3L282.0 48.3L283.2 48.3L284.4 48.3L285.6 48.2L286.8 48.2L288.0 48.2L289.2 48.2L290.4 48.2L291.6 48.2L292.8 48.2L294.0 48.3L295.2 48.3L296.4 48.3L297.6 48.3L298.8 48.3L300.0 48.3L300.0 48.3"/></svg>RS (1–7)</a>
+    <a class="s-pmzs" href="#pmzs"><svg viewBox="0 0 300 130" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M0.0 65.0L0.9 64.9L1.7 64.7L2.6 64.4L3.4 64.0L4.3 63.6L5.1 63.2L6.0 63.0L6.8 63.0L7.7 63.4L8.5 64.0L9.4 65.0L10.2 66.3L11.1 68.0L11.9 69.7L12.8 71.4L13.6 72.9L14.5 73.9L15.3 74.0L16.2 72.9L17.0 71.0L17.9 68.3L18.8 65.0L19.6 61.3L20.5 57.6L21.3 54.1L22.2 51.2L23.0 49.3L23.9 48.5L24.7 49.1L25.6 51.2L26.4 54.7L27.3 59.4L28.1 65.0L29.0 71.1L29.8 77.2L30.7 82.7L31.5 87.1L32.4 90.0L33.2 90.9L34.1 89.6L34.9 86.2L35.8 80.6L36.6 73.4L37.5 65.0L38.4 56.1L39.2 47.3L40.1 39.6L40.9 33.6L41.8 29.9L42.6 29.0L43.5 31.1L44.3 36.1L45.2 43.9L46.0 53.7L46.9 65.0L47.7 76.7L48.6 88.0L49.4 97.8L50.3 105.2L51.1 109.5L52.0 110.3L52.8 107.3L53.7 100.7L54.5 90.9L55.4 78.7L56.2 65.0L57.1 50.9L58.0 37.6L58.8 26.3L59.7 17.9L60.5 13.2L61.4 12.7L62.2 16.5L63.1 24.3L63.9 35.7L64.8 49.6L65.6 65.0L66.5 80.6L67.3 95.1L68.2 107.3L69.0 116.1L69.9 120.8L70.7 121.0L71.6 116.6L72.4 108.0L73.3 95.8L74.1 81.1L75.0 65.0L75.9 48.9L76.7 34.2L77.6 22.0L78.4 13.4L79.3 9.0L80.1 9.2L81.0 13.9L81.8 22.7L82.7 34.9L83.5 49.4L84.4 65.0L85.2 80.4L86.1 94.3L86.9 105.7L87.8 113.5L88.6 117.3L89.5 116.8L90.3 112.1L91.2 103.7L92.0 92.4L92.9 79.1L93.8 65.0L94.6 51.3L95.5 39.1L96.3 29.3L97.2 22.7L98.0 19.7L98.9 20.5L99.7 24.8L100.6 32.2L101.4 42.0L102.3 53.3L103.1 65.0L104.0 76.3L104.8 86.1L105.7 93.9L106.5 98.9L107.4 101.0L108.2 100.1L109.1 96.4L109.9 90.4L110.8 82.7L111.6 73.9L112.5 65.0L113.4 56.6L114.2 49.4L115.1 43.8L115.9 40.4L116.8 39.1L117.6 40.0L118.5 42.9L119.3 47.3L120.2 52.8L121.0 58.9L121.9 65.0L122.7 70.6L123.6 75.3L124.4 78.8L125.3 80.9L126.1 81.5L127.0 80.7L127.8 78.8L128.7 75.9L129.5 72.4L130.4 68.7L131.2 65.0L132.1 61.7L133.0 59.0L133.8 57.1L134.7 56.0L135.5 55.8L136.4 56.3L137.2 57.5L138.1 59.1L138.9 61.0L139.8 63.0L140.6 65.0L141.5 66.8L142.3 68.2L143.2 69.3L144.0 69.9L144.9 70.2L145.7 70.0L146.6 69.4L147.4 68.6L148.3 67.5L149.1 66.3L150.0 65.0L150.9 63.7L151.7 62.5L152.6 61.4L153.4 60.6L154.3 60.0L155.1 59.8L156.0 60.1L156.8 60.7L157.7 61.8L158.5 63.2L159.4 65.0L160.2 67.0L161.1 69.0L161.9 70.9L162.8 72.5L163.6 73.7L164.5 74.2L165.3 74.0L166.2 72.9L167.0 71.0L167.9 68.3L168.8 65.0L169.6 61.3L170.5 57.6L171.3 54.1L172.2 51.2L173.0 49.3L173.9 48.5L174.7 49.1L175.6 51.2L176.4 54.7L177.3 59.4L178.1 65.0L179.0 71.1L179.8 77.2L180.7 82.7L181.5 87.1L182.4 90.0L183.2 90.9L184.1 89.6L184.9 86.2L185.8 80.6L186.6 73.4L187.5 65.0L188.4 56.1L189.2 47.3L190.1 39.6L190.9 33.6L191.8 29.9L192.6 29.0L193.5 31.1L194.3 36.1L195.2 43.9L196.0 53.7L196.9 65.0L197.7 76.7L198.6 88.0L199.4 97.8L200.3 105.2L201.1 109.5L202.0 110.3L202.8 107.3L203.7 100.7L204.5 90.9L205.4 78.7L206.2 65.0L207.1 50.9L208.0 37.6L208.8 26.3L209.7 17.9L210.5 13.2L211.4 12.7L212.2 16.5L213.1 24.3L213.9 35.7L214.8 49.6L215.6 65.0L216.5 80.6L217.3 95.1L218.2 107.3L219.0 116.1L219.9 120.8L220.7 121.0L221.6 116.6L222.4 108.0L223.3 95.8L224.1 81.1L225.0 65.0L225.9 48.9L226.7 34.2L227.6 22.0L228.4 13.4L229.3 9.0L230.1 9.2L231.0 13.9L231.8 22.7L232.7 34.9L233.5 49.4L234.4 65.0L235.2 80.4L236.1 94.3L236.9 105.7L237.8 113.5L238.6 117.3L239.5 116.8L240.3 112.1L241.2 103.7L242.0 92.4L242.9 79.1L243.8 65.0L244.6 51.3L245.5 39.1L246.3 29.3L247.2 22.7L248.0 19.7L248.9 20.5L249.7 24.8L250.6 32.2L251.4 42.0L252.3 53.3L253.1 65.0L254.0 76.3L254.8 86.1L255.7 93.9L256.5 98.9L257.4 101.0L258.2 100.1L259.1 96.4L259.9 90.4L260.8 82.7L261.6 73.9L262.5 65.0L263.4 56.6L264.2 49.4L265.1 43.8L265.9 40.4L266.8 39.1L267.6 40.0L268.5 42.9L269.3 47.3L270.2 52.8L271.0 58.9L271.9 65.0L272.7 70.6L273.6 75.3L274.4 78.8L275.3 80.9L276.1 81.5L277.0 80.7L277.8 78.8L278.7 75.9L279.5 72.4L280.4 68.7L281.2 65.0L282.1 61.7L283.0 59.0L283.8 57.1L284.7 56.0L285.5 56.1L286.4 57.1L287.2 58.6L288.1 60.3L288.9 62.0L289.8 63.7L290.6 65.0L291.5 66.0L292.3 66.6L293.2 67.0L294.0 67.0L294.9 66.8L295.7 66.4L296.6 66.0L297.4 65.6L298.3 65.3L299.1 65.1L300.0 65.0"/></svg>PMZS (8–14)</a>
+    <a class="s-ms" href="#ms"><svg viewBox="0 0 300 130" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M0.0 121.9L2.5 121.9L5.0 121.9L7.5 121.9L10.0 121.8L12.5 121.8L15.0 121.7L17.5 121.6L20.0 121.6L22.5 121.5L25.0 121.3L27.5 121.2L30.0 121.0L32.5 120.8L35.0 120.5L37.5 120.2L40.0 119.9L42.5 119.4L45.0 119.0L47.5 118.4L50.0 117.7L52.5 117.0L55.0 116.1L57.5 115.2L60.0 114.0L62.5 112.8L65.0 111.4L67.5 109.8L70.0 108.1L72.5 106.2L75.0 104.1L77.5 101.7L80.0 99.2L82.5 96.5L85.0 93.6L87.5 90.4L90.0 87.1L92.5 83.6L95.0 79.8L97.5 75.9L100.0 71.9L102.5 67.7L105.0 63.4L107.5 59.0L110.0 54.6L112.5 50.2L115.0 45.8L117.5 41.4L120.0 37.2L122.5 33.1L125.0 29.2L127.5 25.5L130.0 22.0L132.5 18.9L135.0 16.1L137.5 13.7L140.0 11.7L142.5 10.1L145.0 8.9L147.5 8.2L150.0 8.0L152.5 8.2L155.0 8.9L157.5 10.1L160.0 11.7L162.5 13.7L165.0 16.1L167.5 18.9L170.0 22.0L172.5 25.5L175.0 29.2L177.5 33.1L180.0 37.2L182.5 41.4L185.0 45.8L187.5 50.2L190.0 54.6L192.5 59.0L195.0 63.4L197.5 67.7L200.0 71.9L202.5 75.9L205.0 79.8L207.5 83.6L210.0 87.1L212.5 90.4L215.0 93.6L217.5 96.5L220.0 99.2L222.5 101.7L225.0 104.1L227.5 106.2L230.0 108.1L232.5 109.8L235.0 111.4L237.5 112.8L240.0 114.0L242.5 115.2L245.0 116.1L247.5 117.0L250.0 117.7L252.5 118.4L255.0 119.0L257.5 119.4L260.0 119.9L262.5 120.2L265.0 120.5L267.5 120.8L270.0 121.0L272.5 121.2L275.0 121.3L277.5 121.5L280.0 121.6L282.5 121.6L285.0 121.7L287.5 121.8L290.0 121.8L292.5 121.9L295.0 121.9L297.5 121.9L300.0 121.9"/></svg>MS (15–20)</a>
+    <a class="s-paisr" href="#paisr"><svg viewBox="0 0 300 130" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M0.0 122.0L3.0 122.0L3.0 8.0L9.0 8.0L9.0 122.0L40.5 122.0L40.5 8.0L51.3 8.0L51.3 122.0L78.0 122.0L78.0 8.0L99.6 8.0L99.6 122.0L115.5 122.0L115.5 8.0L145.7 8.0L145.7 122.0L153.0 122.0L153.0 8.0L183.2 8.0L183.2 122.0L190.5 122.0L190.5 8.0L212.1 8.0L212.1 122.0L228.0 122.0L228.0 8.0L238.8 8.0L238.8 122.0L265.5 122.0L265.5 8.0L271.5 8.0L271.5 122.0L300.0 122.0"/></svg>PaISR</a>
+    </nav>
   </section>
   <section class="section" id="kybernetika">
     <div class="section-head">
       <h2>Řídicí a informační systémy — Kybernetika</h2>
       <p>Přehled tematických okruhů a jednotlivých otázek k předmětu Kybernetika.</p>
     </div>
-    <div class="readme">
-      <p><strong>Struktura témat:</strong></p>
-      <ul>
-        <li><strong>Regulační systémy</strong> – č. 1–7</li>
-        <li><strong>Pokročilé metody zpracování signálů</strong> – č. 8–14</li>
-        <li><strong>Měřicí systémy</strong> – č. 15–20</li>
-      </ul>
-
-      <ol>
+    <div id="otazky">
+    <p><strong>Struktura témat:</strong></p>
+    <div class="group s-rs" id="rs">
+      <div class="group-head"><h3><strong>Regulační systémy</strong> – č. 1–7</h3></div>
+      <ol class="q-list" start="1" style="counter-reset:q 0">
         <li><strong><a href="RS/1_RS_synteza_spojitech_regulacnich_obvodu.html">Syntéza spojitých regulačních obvodů.</a></strong> Striktní formulace návrhového problému jednoduché regulační PID smyčky: blokové schéma, přenosy, návrhové požadavky. Ukazatele kvality regulace. Klasifikace metod syntézy, obecné požadavky na efektivní metodu návrhu. Vybraná návrhová metoda – podrobný popis a vysvětlení postupu (Ziegler–Nichols, optimální modul, optimalizace na základě H∞ specifikace).</li>
         <li><strong><a href="RS/2_RS_prakticke_aspekty_pid_regulatoru.html">Praktické aspekty aplikace PID regulátorů.</a></strong> Reálný PID regulátor. Filtrace derivační složky. Windup efekt a beznarázové připojení. PID regulátor se dvěma stupni volnosti. Komerční průmyslové regulátory, standardní (ISA) tvar přenosu PID regulátoru. Digitální implementace PID: metody diskretizace PID regulátoru, základní struktura regulačního obvodu se vzorkováním.</li>
         <li><strong><a href="RS/3_RS_stavova_regulace.html">Stavová regulace.</a></strong> Blokové schéma se stavovou zpětnou vazbou, úpravy pro použití pozorovatele stavů. Podmínky realizace (řiditelnost, pozorovatelnost). Metoda umístění pólů pro návrh stavového regulátoru. Luenbergerův pozorovatel a Kalmanův filtr: základní principy, příklady použití.</li>
@@ -323,6 +48,14 @@
         <li><strong><a href="RS/5_RS_synteza_nelinearnich_r_o.html">Syntéza nelineárních regulačních obvodů.</a></strong> Základní rozdíly oproti regulaci lineárních soustav. Reléový regulátor. Princip linearizace a algoritmy založené na linearizovaném modelu (v jednom i ve více pracovních bodech). Vybrané příklady nelineárních algoritmů.</li>
         <li><strong><a href="RS/6_RS_staticka_optimalizace.html">Statická optimalizace.</a></strong> Formulace a kategorizace statických optimalizačních úloh a základní metody jejich řešení. Analytické a numerické přístupy k řešení nelineárních optimalizačních úloh (NLP). Řešení úloh s rovnostními a nerovnostními omezeními. Převod úlohy s vázaným extrémem na úlohu hledání volného extrému.</li>
         <li><strong><a href="RS/7_RS_dynamicka_optimalizace.html">Dynamická optimalizace.</a></strong> Formulace a kategorizace úloh optimálního řízení podle cílové množiny a z pohledu ztrátové funkce. Otevřené a uzavřené optimální řízení. Přímé a nepřímé metody. Příklad úlohy dynamické optimalizace.</li>
+      </ol>
+    </div>
+    <div class="group s-pmzs" id="pmzs">
+      <div class="group-head">
+        <h3><strong>Pokročilé metody zpracování signálů</strong> – č. 8–14</h3>
+        <a class="sim" href="pmzs_demo.html">Simulace pro PMZS</a>
+      </div>
+      <ol class="q-list" start="8" style="counter-reset:q 7">
         <li><strong><a href="PMZS/8_statnice_okenni_funkce.html">Váhové okenní funkce signálu.</a></strong> Zakreslení zpracovaného diskrétního signálu v časové oblasti a ve frekvenční oblasti. Průměrování a překrývání frekvenčních spekter zpracovaného diskrétního signálu.</li>
         <li><strong><a href="PMZS/9_statnice_frekvencni.html">Analýzy diskrétního signálu.</a></strong> Frekvenční analýza diskrétního signálu a oktávová analýza signálu.</li>
         <li><strong><a href="PMZS/10_frekvencni_spektra_modulace.html">Frekvenční spektra nízkofrekvenčního signálu a vysokofrekvenčně modulovaného signálu.</a></strong> Magnitudové a fázové frekvenční spektrum, šířka frekvenčního pásma, Nyquistovy teorémy vzorkování signálu.</li>
@@ -330,6 +63,11 @@
         <li><strong><a href="PMZS/12_Systémy pro zpracování signálu.html">Systémy pro zpracování signálu.</a></strong> Způsoby zpracování signálu pomocí omezovače, směšovače, detektoru obálky, detektoru FM signálu, multiplikativního detektoru, přijímače.</li>
         <li><strong><a href="PMZS/13_prevody_PCM_PAM_PWM_PPM_PNM.html">Metody převodu analogové a digitálního signálu.</a></strong> Principy zpracování a převodu signálu pomocí metod (PCM, PAM, PWM, PPM, PNM).</li>
         <li><strong><a href="PMZS/14_Digitální modulace signálu.html">Digitální modulace signálu.</a></strong> Princip, typy modulací (OOK, ASK, PSK, FSK, QAM, APSK, OFDM), matematický popis a analýza digitálního modulovaného signálu v časové a frekvenční oblasti, konstelace modulace.</li>
+      </ol>
+    </div>
+    <div class="group s-ms" id="ms">
+      <div class="group-head"><h3><strong>Měřicí systémy</strong> – č. 15–20</h3></div>
+      <ol class="q-list" start="15" style="counter-reset:q 14">
         <li><strong><a href="MS/15_Obecné vlastnosti měřicího informačního systému.html">Obecné vlastnosti měřicího informačního systému.</a></strong> Základní schéma, model MIS s uvažováním rušení. Metody potlačení rušení.</li>
         <li><strong><a href="MS/16_priciny_vzniku_chyb_v_mericich_informacnich_systemech.html">Příčiny vzniku chyb v měřicích informačních systémech.</a></strong> Ideální a reálný MIS. Nejistoty měření.</li>
         <li><strong><a href="MS/17_Statistické_parametry_měřícího_signálu.html">Statistické parametry měřícího signálu.</a></strong> Signál jako náhodný proces. Funkce rozložení hustoty pravděpodobnosti, distribuční funkce a jejich parametry.</li>
@@ -337,15 +75,22 @@
         <li><strong><a href="MS/19_Přehled základních typů drátových a bezdrátový.html">Přehled základních typů drátových a bezdrátových sběrnic.</a></strong> Základní parametry, topologie sběrnicových systémů pro přenos dat.</li>
         <li><strong><a href="MS/20_EMC.html">EMC a její vliv na kvalitu měřícího signálu.</a></strong> Způsoby přenosových vazeb rušivých signálů a základní způsoby omezení rušivých signálů.</li>
       </ol>
-      <p><strong>Zaměření PISR — Předměty pro specializaci (Počítače a informační systémy v řízení):</strong></p>
-      <ul>
+    </div>
+    <div class="group s-paisr" id="paisr">
+      <div class="group-head">
+        <h3><strong>Zaměření PISR — Předměty pro specializaci (Počítače a informační systémy v řízení):</strong></h3>
+        <ul>
         <li>Řídicí systémy s počítači</li>
         <li>Programování v operačních systémech RČ</li>
         <li>Mobilní informační technologie pro řízení</li>
       </ul>
-      <p><strong>Softwarové inženýrství</strong> Analýza. Systémová specifikace. Význam modelování software. Životní cyklus software. Strukturované metody návrhu software. Objektově orientované metody návrhu. UML a popis struktury software, chování, interakce a času. Verzování software. Testování software. Návrhové vzory. Architektura klient/server.</p>
-      <p><strong>FreeRTOS</strong> Základní vlastnosti operačního systému FreeRTOS, možnosti konfigurace. Úlohy (tasks) v prostředí FreeRTOS, kooperativní a preemptivní plánovač (scheduler), plánovací strategie FIFO a round robin, priorizace úloh. Komunikace mezi úlohami: event groups, queues, queue sets, obslužné rutiny přerušení (ISRs). Synchronizace a přístup ke sdíleným prostředkům: critical sections, semaphores, mutexy. Časování, časovače (timers) a časová základna OS.</p>
-      <p><strong>Mobilní platformy v průmyslu</strong> Základní charakteristiky Android, přehled API, životní cyklus aktivity. Platformy a jazyky: Java, Kotlin, Flutter, .NET MAUI, React. Využití vestavěných senzorů (IMU, tlak, teplota, světlo), fotoaparátu a mikrofonu. Komunikace přes TCP, HTTP(S), MQTT, Bluetooth. Kyberbezpečnost mobilních platforem: oprávnění, šifrování, úložiště a publikace aplikací.</p>
+      </div>
+      <div class="q-list plain">
+        <p><strong><a href="PaISR/SW_Engineering.html">Softwarové inženýrství</a></strong> Analýza. Systémová specifikace. Význam modelování software. Životní cyklus software. Strukturované metody návrhu software. Objektově orientované metody návrhu. UML a popis struktury software, chování, interakce a času. Verzování software. Testování software. Návrhové vzory. Architektura klient/server.</p>
+        <p><strong><a href="PaISR/statnice_freertos.html">FreeRTOS</a></strong> Základní vlastnosti operačního systému FreeRTOS, možnosti konfigurace. Úlohy (tasks) v prostředí FreeRTOS, kooperativní a preemptivní plánovač (scheduler), plánovací strategie FIFO a round robin, priorizace úloh. Komunikace mezi úlohami: event groups, queues, queue sets, obslužné rutiny přerušení (ISRs). Synchronizace a přístup ke sdíleným prostředkům: critical sections, semaphores, mutexy. Časování, časovače (timers) a časová základna OS.</p>
+        <p><strong><a href="PaISR/mobilni_platformy_statnice.html">Mobilní platformy v průmyslu</a></strong> Základní charakteristiky Android, přehled API, životní cyklus aktivity. Platformy a jazyky: Java, Kotlin, Flutter, .NET MAUI, React. Využití vestavěných senzorů (IMU, tlak, teplota, světlo), fotoaparátu a mikrofonu. Komunikace přes TCP, HTTP(S), MQTT, Bluetooth. Kyberbezpečnost mobilních platforem: oprávnění, šifrování, úložiště a publikace aplikací.</p>
+      </div>
+    </div>
     </div>
   </section>
   <section class="section" id="readme">
@@ -354,13 +99,11 @@
     </div>
     <div class="readme">
       <p><strong>Vypracované státnicové otázky</strong> jsou osobní studijní materiál k přípravě na státní závěrečné zkoušky. Cílem je mít jednotlivé otázky přehledně a poctivě zpracované podle dostupných podkladů ze studia.</p>
-      <p>Obsah se má postupně rozšiřovat o další předměty ve formátu HTML a případně i o podpůrné soubory.</p>
       <div class="readme-note">Materiály mohou obsahovat chyby nebo neúplnosti, takže je lepší je brát jako studijní podporu a ověřovat je v přednáškách, skriptech a oficiálních podkladech.</div>
       <p>Pokud najdeš chybu nebo chceš něco vylepšit, repo je na to připravené.</p>
     </div>
   </section>
 </main>
-<script defer src="shared/nav-links.js"></script>
-<script defer src="shared/navbar-inject.js"></script>
+<script defer src="shared/site.js"></script>
 </body>
 </html>

@@ -1,242 +1,22 @@
 <!DOCTYPE html>
-<html lang="cs">
+<html lang="cs" data-subject="pmzs">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Otázka 10 – Spektra nízkofrekvenčního a modulovaného VF signálu</title>
-<style>
-:root {
-  --bg: #f6f1e8;
-  --bg-alt: #ebe3d4;
-  --surface: rgba(255, 252, 246, 0.92);
-  --surface-strong: #fffdf8;
-  --text: #1f241f;
-  --muted: #5f665c;
-  --line: rgba(31, 36, 31, 0.12);
-  --brand: #25533b;
-  --brand-strong: #173627;
-  --accent: #c26d2c;
-  --shadow: 0 18px 55px rgba(39, 52, 43, 0.12);
-}
-* { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; }
-body { font-family: 'Georgia', serif; font-size: 15px; line-height: 1.75; color: #1a1a1a; background:
-    radial-gradient(circle at top left, rgba(194, 109, 44, 0.16), transparent 34%),
-    radial-gradient(circle at right 20%, rgba(37, 83, 59, 0.12), transparent 28%),
-    linear-gradient(180deg, var(--bg), var(--bg-alt));
-  min-height: 100vh; }
-a { color: inherit; }
-.topbar {
-  position: sticky;
-  top: 0;
-  z-index: 30;
-  backdrop-filter: blur(12px);
-  background: rgba(246, 241, 232, 0.82);
-  border-bottom: 1px solid rgba(26, 74, 138, 0.12);
-}
-.topbar-inner {
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 12px 18px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-.brand {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  text-decoration: none;
-  color: var(--brand-strong);
-}
-.brand strong { font-size: 16px; }
-.brand span { font-size: 12px; color: #666; }
-.nav-toggle {
-  display: none;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: #fff;
-  color: var(--brand-strong);
-  cursor: pointer;
-}
-.nav-toggle span,
-.nav-toggle span::before,
-.nav-toggle span::after {
-  display: block;
-  width: 18px;
-  height: 2px;
-  background: currentColor;
-  border-radius: 999px;
-  position: relative;
-  transition: transform 0.25s ease, opacity 0.25s ease;
-}
-.nav-toggle span::before,
-.nav-toggle span::after { content: ""; position: absolute; left: 0; }
-.nav-toggle span::before { top: -6px; }
-.nav-toggle span::after { top: 6px; }
-.nav-links { display: flex; align-items: center; gap: 10px; }
-.nav-item { position: relative; display: flex; align-items: center; }
-.nav-links a, .nav-item > a {
-  text-decoration: none;
-  font-family: Arial, Helvetica, sans-serif;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--brand-strong);
-  padding: 10px 14px;
-  border-radius: 999px;
-  transition: background 0.2s ease, color 0.2s ease;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.nav-links a:hover, .nav-item > a:hover { background: rgba(37, 83, 59, 0.08); color: var(--brand); }
-.nav-dropdown { position: absolute; top: 100%; left: 0; background: rgba(255, 252, 246, 0.92); min-width: 220px; border-radius: 12px; border: 1px solid rgba(31, 36, 31, 0.12); box-shadow: 0 8px 24px rgba(0,0,0,0.12); display: none; flex-direction: column; gap: 0; z-index: 999; }
-.nav-item:hover .nav-dropdown { display: flex; }
-.nav-item.is-open .nav-dropdown { display: flex; }
-.nav-dropdown a { padding: 10px 14px; border-radius: 0; background: transparent; margin: 0; font-size: 13px; border-bottom: 1px solid rgba(31, 36, 31, 0.12); }
-.nav-dropdown a:last-child { border-bottom: none; }
-.nav-dropdown a:hover { background: rgba(26, 74, 138, 0.08); }
-.nav-item > a .nav-chevron { font-size: 10px; transition: transform 0.2s ease; }
-.nav-links a.nav-disabled { color: #999; opacity: 0.7; pointer-events: none; }
-@media (min-width: 761px) {
-  .nav-item > a .nav-chevron { display: none; }
-}
-@media (max-width: 760px) {
-  .topbar-inner { padding: 12px 14px; }
-  .nav-toggle { display: inline-flex; }
-  .nav-links { display: none; width: 100%; flex-direction: column; align-items: stretch; padding: 12px 0 4px; }
-  .topbar.is-open .nav-links { display: flex; }
-  .nav-links a, .nav-item > a { width: 100%; justify-content: space-between; }
-  .nav-item { width: 100%; flex-direction: column; align-items: stretch; }
-  .nav-item > a { border-radius: 14px; }
-  .nav-dropdown { position: static; border: none; box-shadow: none; background: rgba(26, 74, 138, 0.04); display: none; margin-top: 0; }
-  .nav-dropdown a { border-radius: 0; }
-  .nav-item.is-open .nav-dropdown { display: flex; }
-}
-.page { max-width: 940px; margin: 0 auto; padding: 40px 48px; background: #fff; box-shadow: 0 2px 24px rgba(0,0,0,0.08); }
-h1 { font-size: 26px; font-weight: 700; color: #1a1a1a; border-bottom: 3px solid #1a4a8a; padding-bottom: 12px; margin-bottom: 6px; }
-.subtitle { font-size: 13px; color: #666; margin-bottom: 30px; font-style: italic; }
-h2 { font-size: 19px; font-weight: 700; color: var(--brand-strong); margin: 36px 0 10px; padding-left: 12px; border-left: 4px solid #1a4a8a; }
-h3 { font-size: 15px; font-weight: 700; color: #2a2a2a; margin: 20px 0 8px; }
-p { margin: 8px 0 10px; text-align: justify; }
-.def { background: #eef4ff; border-left: 4px solid #1a4a8a; padding: 10px 16px; margin: 12px 0; font-style: italic; border-radius: 0 6px 6px 0; color: #1a3a6a; }
-.note { background: #fffbea; border-left: 4px solid #c8960c; padding: 10px 16px; margin: 12px 0; border-radius: 0 6px 6px 0; font-size: 14px; }
-.danger { background: #fff0f0; border-left: 4px solid #8a1a1a; padding: 10px 16px; margin: 12px 0; border-radius: 0 6px 6px 0; font-size: 14px; }
-.ok { background: #f1fff6; border-left: 4px solid #168a4a; padding: 10px 16px; margin: 12px 0; border-radius: 0 6px 6px 0; font-size: 14px; }
-.formula { background: #f8f0ff; border-left: 4px solid #6a1a8a; padding: 12px 20px; margin: 12px 0; border-radius: 0 6px 6px 0; font-size: 15px; color: #3a1a5a; overflow-x: auto; }
-ul, ol { margin: 8px 0 10px 24px; }
-li { margin-bottom: 5px; }
-table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 14px; }
-th { background: #1a4a8a; color: #fff; padding: 8px 12px; text-align: left; }
-td { padding: 7px 12px; border-bottom: 1px solid #e0e0e0; vertical-align: top; }
-tr:nth-child(even) td { background: #f5f8ff; }
-.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 14px 0; }
-.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin: 14px 0; }
-.card { background: #f5f8ff; border: 1px solid #c8d8f0; border-radius: 8px; padding: 12px 14px; }
-.card h4 { font-size: 13px; color: var(--brand-strong); margin-bottom: 6px; font-weight: 700; }
-.card p { font-size: 13px; margin: 0; text-align: left; }
-.toc { background: #f0f4fa; border: 1px solid #c0cfea; border-radius: 8px; padding: 16px 20px; margin-bottom: 28px; }
-.toc h3 { color: var(--brand-strong); margin-bottom: 10px; font-size: 14px; }
-.toc ol { font-size: 13px; }
-.toc li { margin-bottom: 3px; }
-.toc a { color: var(--brand-strong); text-decoration: none; }
-.toc a:hover { text-decoration: underline; }
-code { background: #f0f4ff; padding: 1px 5px; border-radius: 3px; font-family: 'Courier New', monospace; font-size: 13px; color: var(--brand-strong); }
-.flow { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 14px 0; justify-content: center; }
-.fbox { background: #f0f4ff; border: 1.5px solid #1a4a8a; border-radius: 6px; padding: 7px 14px; font-size: 13px; font-weight: 600; color: var(--brand-strong); }
-.farr { font-size: 20px; color: #888; }
-.diagram-wrap { text-align: center; margin: 18px 0; }
-.diagram-wrap svg { max-width: 100%; height: auto; }
-.diagram-label { font-size: 12px; color: #555; margin-top: 6px; font-style: italic; text-align: center; }
-hr.sec { border: none; border-top: 2px solid #e8eef8; margin: 36px 0; }
-.small { font-size: 13px; color: #444; }
-.pill { display: inline-block; background: #edf4ff; border: 1px solid #c8d8f0; color: var(--brand-strong); border-radius: 999px; padding: 2px 9px; font-size: 12px; font-weight: 700; margin-right: 4px; }
-.warn-inline { color: #8a1a1a; font-weight: 700; }
-@media print { body{background:#fff;} .page{box-shadow:none;padding:24px 36px;} a{color:#1a1a1a;text-decoration:none;} }
-@media (max-width: 760px) { .page{padding:24px 22px;} .grid2,.grid3{grid-template-columns:1fr;} }
-.podcast-wrap { position: fixed; left: calc(50% + 472px); top: 50%; transform: translateY(-50%); z-index: 80; width: 58px; height: 520px; margin: 0; display: flex; align-items: center; justify-content: center; background: rgba(255,253,248,0.96); border: 1px solid rgba(31,36,31,0.16); border-radius: 999px; box-shadow: 0 12px 34px rgba(0,0,0,0.18); }
-.podcast-label { display: none; }
-.podcast-toggle { display: none; }
-.podcast-player { width: 480px; height: 38px; transform: rotate(90deg); transform-origin: center; flex: 0 0 auto; }
-@media (max-width: 1120px) { .podcast-wrap { left: auto; right: 8px; } }
-@media (max-width: 760px) { .podcast-toggle { position: fixed; right: 14px; bottom: 14px; z-index: 82; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border: 0; border-radius: 999px; background: #1a4a8a; color: #fff; font-family: Arial, sans-serif; font-size: 13px; font-weight: 800; box-shadow: 0 10px 28px rgba(0,0,0,0.22); cursor: pointer; } .podcast-wrap { display: none; left: 12px; right: 12px; bottom: 72px; top: auto; transform: none; width: auto; height: auto; min-height: 54px; border-radius: 14px; padding: 8px 10px; } .podcast-wrap.is-open { display: flex; } .podcast-label { display: none; } .podcast-player { width: 100%; max-width: 520px; transform: none; } }
-</style>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
-  onload="renderMathInElement(document.body, {
-    delimiters: [
-      {left: '\\[', right: '\\]', display: true},
-      {left: '\\(', right: '\\)', display: false}
-    ]
-  });"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../shared/katex/katex.min.css">
+<link rel="stylesheet" href="../shared/site.css">
+<script defer src="../shared/katex/katex.min.js"></script>
+<script defer src="../shared/katex/auto-render.min.js"></script>
 </head>
 <body>
 <header class="topbar" id="topbar">
   <div class="topbar-inner">
-    <a class="brand" href="../index.html">
+    <a class="brand" href="../index.html" aria-label="Hlavní stránka">
       <strong>Státnicové otázky</strong>
-      <span>Řídicí a informační systémy</span>
+      <span>README a přehled vypracovaných HTML otázek</span>
     </a>
-    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Otevřít menu" id="navToggle">
-      <span aria-hidden="true"></span>
-    </button>
-    <nav class="nav-links" id="site-nav">
-      <a href="../index.html">Main</a>
-      <a href="#s1">Obsah</a>
-
-      <div class="nav-item" id="nav-rs">
-        <a href="../index.html#rs">RS (1–7) <span class="nav-chevron">▼</span></a>
-        <div class="nav-dropdown">
-          <a href="../RS/1_RS_synteza_spojitech_regulacnich_obvodu.html">1. Syntéza spojitých regulačních...</a>
-          <a href="../RS/2_RS_prakticke_aspekty_pid_regulatoru.html">2. Praktické aspekty PID...</a>
-          <a href="../RS/3_RS_stavova_regulace.html">3. Stavová regulace</a>
-          <a href="../RS/4_RS_rozvetvene_a_vicerozmerne_regulacni_obvody.html">4. Rozvětvené a vícerozměrné...</a>
-          <a href="../RS/5_RS_synteza_nelinearnich_r_o.html">5. Syntéza nelineárních...</a>
-          <a href="../RS/6_RS_staticka_optimalizace.html">6. Statická optimalizace</a>
-          <a href="../RS/7_RS_dynamicka_optimalizace.html">7. Dynamická optimalizace</a>
-        </div>
-      </div>
-
-      <div class="nav-item" id="nav-pmzs">
-        <a href="../index.html#pmzs">PMZS (8–14) <span class="nav-chevron">▼</span></a>
-        <div class="nav-dropdown">
-          <a href="8_statnice_okenni_funkce.html">8. Váhové okenní funkce</a>
-          <a href="9_statnice_frekvencni.html">9. Analýzy diskrétního signálu</a>
-          <a href="10_frekvencni_spektra_modulace.html">10. Frekvenční spektra...</a>
-          <a href="11_Amplitudové analogové modulace, úhlové analogové modulace.html">11. Amplitudové modulace...</a>
-          <a href="12_Systémy pro zpracování signálu.html">12. Systémy pro zpracování...</a>
-          <a href="13_prevody_PCM_PAM_PWM_PPM_PNM.html">13. Převod analogové...</a>
-          <a href="14_Digitální modulace signálu.html">14. Digitální modulace</a>
-        </div>
-      </div>
-
-      <div class="nav-item" id="nav-ms">
-        <a href="../index.html#ms">MS (15–20) <span class="nav-chevron">▼</span></a>
-        <div class="nav-dropdown">
-          <a href="../MS/15_Obecné vlastnosti měřicího informačního systému.html">15. Vlastnosti měřicího systému</a>
-          <a href="../MS/16_priciny_vzniku_chyb_v_mericich_informacnich_systemech.html">16. Příčiny chyb...</a>
-          <a href="#" class="nav-disabled">17. Statistické parametry...</a>
-          <a href="#" class="nav-disabled">18. Statické a dynamické...</a>
-          <a href="../MS/19_Přehled základních typů drátových a bezdrátový.html">19. Drátové a bezdrátové sběrnice</a>
-          <a href="../MS/20_EMC.html">20. EMC a kvalita signálu</a>
-        </div>
-      </div>
-
-      <div class="nav-item" id="nav-paisr">
-        <a href="../index.html#paisr">PaISR <span class="nav-chevron">▼</span></a>
-        <div class="nav-dropdown">
-          <a href="../PaISR/statnice_freertos.html">FreeRTOS</a>
-          <a href="../PaISR/SW_Engineering.html">SWI</a>
-          <a href="../PaISR/mobilni_platformy_statnice.html">Android</a>
-        </div>
-      </div>
-    </nav>
   </div>
 </header>
 <div class="page">
@@ -245,7 +25,7 @@ hr.sec { border: none; border-top: 2px solid #e8eef8; margin: 36px 0; }
 <p class="subtitle">Frekvenční spektra nízkofrekvenčního signálu a vysokofrekvenčního modulovaného signálu · Magnitudové a fázové spektrum · Šířka frekvenčního pásma · Nyquistovy teorémy vzorkování signálu<br>
 NMgr. Řídicí a informační systémy 2026 · stručně, ale státnicově použitelně</p>
 
-<button class="podcast-toggle" type="button" aria-label="Podcast" onclick="var p=this.nextElementSibling;if(p){p.classList.toggle('is-open');this.textContent=p.classList.contains('is-open')?'X':'▶';}">▶</button><div class="podcast-wrap"><span class="podcast-label">Podcast</span><audio class="podcast-player" controls preload="none" src="../podcast/10_Matematick%C3%A9_n%C3%A1sil%C3%AD_na_fyzik%C3%A1ln%C3%AD_realit%C4%9B.m4a">Váš prohlížeč nepodporuje audio přehrávač.</audio></div>
+<div class="podcast"><span class="podcast-label">Podcast</span><audio controls preload="none" src="../podcast/10_Matematick%C3%A9_n%C3%A1sil%C3%AD_na_fyzik%C3%A1ln%C3%AD_realit%C4%9B.m4a">Váš prohlížeč nepodporuje audio přehrávač.</audio></div>
 
 <div class="toc">
   <h3>Obsah otázky</h3>
@@ -304,17 +84,17 @@ M(f) = \mathcal{F}\{m(t)\}
 <p>Pokud má signál významné frekvenční složky pouze v intervalu od \(0\) do \(B\), říkáme, že má šířku pásma \(B\). U reálného signálu se při oboustranném zobrazení spektrum objeví symetricky kolem nuly, tedy v intervalu \(-B\) až \(+B\).</p>
 
 <div class="diagram-wrap">
-<svg width="760" height="260" viewBox="0 0 760 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Spektrum nízkofrekvenčního signálu kolem nuly">
+<svg viewBox="0 0 760 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Spektrum nízkofrekvenčního signálu kolem nuly" style="--w:760px">
   <rect x="0" y="0" width="760" height="260" fill="#ffffff"/>
   <line x1="70" y1="190" x2="700" y2="190" stroke="#333" stroke-width="1.5"/>
   <line x1="380" y1="205" x2="380" y2="40" stroke="#333" stroke-width="1.5"/>
-  <text x="704" y="195" font-size="12" fill="#333">f</text>
-  <text x="388" y="50" font-size="12" fill="#333">|M(f)|</text>
+  <text x="704" y="195" font-size="12" fill="#333"><tspan class="mi">f</tspan></text>
+  <text x="388" y="50" font-size="12" fill="#333"><tspan class="mr">|</tspan><tspan class="mi">M</tspan><tspan class="mr">(</tspan><tspan class="mi">f</tspan><tspan class="mr">)|</tspan></text>
   <line x1="220" y1="190" x2="220" y2="198" stroke="#333"/>
   <line x1="540" y1="190" x2="540" y2="198" stroke="#333"/>
-  <text x="220" y="218" text-anchor="middle" font-size="12" fill="#333">−B</text>
+  <text x="220" y="218" text-anchor="middle" font-size="12" fill="#333"><tspan class="mr">−</tspan><tspan class="mi">B</tspan></text>
   <text x="380" y="218" text-anchor="middle" font-size="12" fill="#333">0</text>
-  <text x="540" y="218" text-anchor="middle" font-size="12" fill="#333">+B</text>
+  <text x="540" y="218" text-anchor="middle" font-size="12" fill="#333"><tspan class="mr">+</tspan><tspan class="mi">B</tspan></text>
   <path d="M 220 190 C 250 150, 285 95, 330 82 C 350 76, 370 74, 380 74 C 390 74, 410 76, 430 82 C 475 95, 510 150, 540 190" fill="#dbe9ff" stroke="#1a4a8a" stroke-width="2"/>
   <line x1="220" y1="190" x2="540" y2="190" stroke="#1a4a8a" stroke-width="4" opacity="0.35"/>
   <text x="380" y="32" text-anchor="middle" font-size="14" font-weight="700" fill="#1a4a8a">nízkofrekvenční signál v základním pásmu</text>
@@ -367,34 +147,34 @@ M(f)=|M(f)|e^{j\varphi(f)}
 <div class="note"><strong>Ke zkoušce:</strong> Ve skriptech se často uvádí \(\arctan(\operatorname{Im}/\operatorname{Re})\). Prakticky je přesnější říct <code>atan2</code>, protože správně určí kvadrant fáze.</div>
 
 <div class="diagram-wrap">
-<svg width="760" height="290" viewBox="0 0 760 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Magnitudové a fázové spektrum harmonických složek">
+<svg viewBox="0 0 760 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Magnitudové a fázové spektrum harmonických složek" style="--w:760px">
   <rect width="760" height="290" fill="#fff"/>
   <text x="380" y="26" text-anchor="middle" font-size="14" font-weight="700" fill="#1a4a8a">magnitudové a fázové spektrum</text>
 
   <line x1="70" y1="125" x2="700" y2="125" stroke="#333" stroke-width="1.3"/>
   <line x1="380" y1="135" x2="380" y2="55" stroke="#333" stroke-width="1.3"/>
-  <text x="705" y="129" font-size="12">f</text>
-  <text x="388" y="63" font-size="12">|M(f)|</text>
+  <text x="705" y="129" font-size="12"><tspan class="mi">f</tspan></text>
+  <text x="388" y="63" font-size="12"><tspan class="mr">|</tspan><tspan class="mi">M</tspan><tspan class="mr">(</tspan><tspan class="mi">f</tspan><tspan class="mr">)|</tspan></text>
   <line x1="260" y1="125" x2="260" y2="78" stroke="#1a4a8a" stroke-width="4"/>
   <circle cx="260" cy="78" r="5" fill="#1a4a8a"/>
   <line x1="500" y1="125" x2="500" y2="78" stroke="#1a4a8a" stroke-width="4"/>
   <circle cx="500" cy="78" r="5" fill="#1a4a8a"/>
-  <text x="260" y="148" text-anchor="middle" font-size="12">−f_m</text>
+  <text x="260" y="148" text-anchor="middle" font-size="12"><tspan class="mr">−</tspan><tspan class="mi">f</tspan><tspan class="mi" dy="2.9" font-size="9.4">m</tspan><tspan dy="-2.9">​</tspan></text>
   <text x="380" y="148" text-anchor="middle" font-size="12">0</text>
-  <text x="500" y="148" text-anchor="middle" font-size="12">+f_m</text>
+  <text x="500" y="148" text-anchor="middle" font-size="12"><tspan class="mr">+</tspan><tspan class="mi">f</tspan><tspan class="mi" dy="2.9" font-size="9.4">m</tspan><tspan dy="-2.9">​</tspan></text>
 
   <line x1="70" y1="235" x2="700" y2="235" stroke="#333" stroke-width="1.3"/>
   <line x1="380" y1="260" x2="380" y2="175" stroke="#333" stroke-width="1.3"/>
-  <text x="705" y="239" font-size="12">f</text>
-  <text x="388" y="184" font-size="12">φ(f)</text>
+  <text x="705" y="239" font-size="12"><tspan class="mi">f</tspan></text>
+  <text x="388" y="184" font-size="12"><tspan class="mi">φ</tspan><tspan class="mr">(</tspan><tspan class="mi">f</tspan><tspan class="mr">)</tspan></text>
   <line x1="260" y1="235" x2="260" y2="254" stroke="#6a1a8a" stroke-width="4"/>
   <circle cx="260" cy="254" r="5" fill="#6a1a8a"/>
   <line x1="500" y1="235" x2="500" y2="205" stroke="#6a1a8a" stroke-width="4"/>
   <circle cx="500" cy="205" r="5" fill="#6a1a8a"/>
-  <text x="260" y="276" text-anchor="middle" font-size="12">−f_m</text>
-  <text x="500" y="276" text-anchor="middle" font-size="12">+f_m</text>
-  <text x="552" y="207" font-size="11" fill="#6a1a8a">fáze +φ</text>
-  <text x="170" y="255" font-size="11" fill="#6a1a8a">fáze −φ</text>
+  <text x="260" y="276" text-anchor="middle" font-size="12"><tspan class="mr">−</tspan><tspan class="mi">f</tspan><tspan class="mi" dy="2.9" font-size="9.4">m</tspan><tspan dy="-2.9">​</tspan></text>
+  <text x="500" y="276" text-anchor="middle" font-size="12"><tspan class="mr">+</tspan><tspan class="mi">f</tspan><tspan class="mi" dy="2.9" font-size="9.4">m</tspan><tspan dy="-2.9">​</tspan></text>
+  <text x="552" y="207" font-size="11" fill="#6a1a8a">fáze +<tspan class="mi">φ</tspan></text>
+  <text x="170" y="255" font-size="11" fill="#6a1a8a">fáze <tspan class="mr">−</tspan><tspan class="mi">φ</tspan></text>
 </svg>
 <p class="diagram-label">U reálného harmonického signálu je magnitudové spektrum symetrické. Fázové spektrum má opačné znaménko pro složky \(+f_m\) a \(-f_m\).</p>
 </div>
@@ -463,23 +243,23 @@ V(f)=\frac{A_c}{2}\left[M(f-f_c)+M(f+f_c)\right]
 <p>Tedy původní spektrum \(M(f)\) se zkopíruje do okolí \(+f_c\) a zároveň do okolí \(-f_c\). U reálných signálů je oboustranné spektrum přirozené, proto vidíme kladnou i zápornou část.</p>
 
 <div class="diagram-wrap">
-<svg width="760" height="360" viewBox="0 0 760 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Přesun spektra modulací">
+<svg viewBox="0 0 760 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Přesun spektra modulací" style="--w:760px">
   <rect width="760" height="360" fill="#fff"/>
   <text x="380" y="28" text-anchor="middle" font-size="14" font-weight="700" fill="#1a4a8a">modulace jako přesun spektra</text>
 
   <!-- baseband axis -->
-  <text x="90" y="62" font-size="13" font-weight="700" fill="#333">1) základní pásmo \(M(f)\)</text>
+  <text x="90" y="62" font-size="13" font-weight="700" fill="#333">1) základní pásmo <tspan class="mi">M</tspan><tspan class="mr">(</tspan><tspan class="mi">f</tspan><tspan class="mr">)</tspan></text>
   <line x1="85" y1="150" x2="700" y2="150" stroke="#333" stroke-width="1.2"/>
   <line x1="390" y1="160" x2="390" y2="82" stroke="#333" stroke-width="1.2"/>
   <path d="M 295 150 C 320 118, 350 92, 390 90 C 430 92, 460 118, 485 150" fill="#dbe9ff" stroke="#1a4a8a" stroke-width="2"/>
   <line x1="295" y1="150" x2="485" y2="150" stroke="#1a4a8a" stroke-width="4" opacity="0.30"/>
-  <text x="295" y="172" text-anchor="middle" font-size="12">−B</text>
+  <text x="295" y="172" text-anchor="middle" font-size="12"><tspan class="mr">−</tspan><tspan class="mi">B</tspan></text>
   <text x="390" y="172" text-anchor="middle" font-size="12">0</text>
-  <text x="485" y="172" text-anchor="middle" font-size="12">+B</text>
+  <text x="485" y="172" text-anchor="middle" font-size="12"><tspan class="mr">+</tspan><tspan class="mi">B</tspan></text>
 
   <!-- arrow -->
   <line x1="390" y1="190" x2="390" y2="220" stroke="#888" stroke-width="2" marker-end="url(#arrow)"/>
-  <text x="405" y="210" font-size="12" fill="#555">násobení nosnou \(\cos(2\pi f_c t)\)</text>
+  <text x="405" y="210" font-size="12" fill="#555">násobení nosnou <tspan class="mr">cos(2</tspan><tspan class="mi">πf</tspan><tspan class="mi" dy="2.9" font-size="9.4">c</tspan><tspan class="mr" dy="-2.9"> </tspan><tspan class="mi">t</tspan><tspan class="mr">)</tspan></text>
   <defs>
     <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="strokeWidth">
       <path d="M0,0 L0,6 L6,3 z" fill="#888"/>
@@ -487,7 +267,7 @@ V(f)=\frac{A_c}{2}\left[M(f-f_c)+M(f+f_c)\right]
   </defs>
 
   <!-- bandpass axis -->
-  <text x="90" y="238" font-size="13" font-weight="700" fill="#333">2) pásmový signál \(V(f)\)</text>
+  <text x="90" y="238" font-size="13" font-weight="700" fill="#333">2) pásmový signál <tspan class="mi">V</tspan><tspan class="mr">(</tspan><tspan class="mi">f</tspan><tspan class="mr">)</tspan></text>
   <line x1="85" y1="315" x2="700" y2="315" stroke="#333" stroke-width="1.2"/>
   <line x1="390" y1="325" x2="390" y2="250" stroke="#333" stroke-width="1.2"/>
 
@@ -499,11 +279,11 @@ V(f)=\frac{A_c}{2}\left[M(f-f_c)+M(f+f_c)\right]
 
   <line x1="220" y1="315" x2="220" y2="324" stroke="#333"/>
   <line x1="560" y1="315" x2="560" y2="324" stroke="#333"/>
-  <text x="220" y="345" text-anchor="middle" font-size="12">−f_c</text>
+  <text x="220" y="345" text-anchor="middle" font-size="12"><tspan class="mr">−</tspan><tspan class="mi">f</tspan><tspan class="mi" dy="2.9" font-size="9.4">c</tspan><tspan dy="-2.9">​</tspan></text>
   <text x="390" y="345" text-anchor="middle" font-size="12">0</text>
-  <text x="560" y="345" text-anchor="middle" font-size="12">+f_c</text>
-  <text x="602" y="257" font-size="11" fill="#6a1a8a">kopie spektra</text>
-  <text x="130" y="257" font-size="11" fill="#6a1a8a">zrcadlová kopie</text>
+  <text x="560" y="345" text-anchor="middle" font-size="12"><tspan class="mr">+</tspan><tspan class="mi">f</tspan><tspan class="mi" dy="2.9" font-size="9.4">c</tspan><tspan dy="-2.9">​</tspan></text>
+  <text x="630" y="277" font-size="11" fill="#6a1a8a">kopie spektra</text>
+  <text x="150" y="277" font-size="11" fill="#6a1a8a" text-anchor="end">zrcadlová kopie</text>
 </svg>
 <p class="diagram-label">Násobení nosnou přesune spektrum signálu z okolí nuly do okolí nosné frekvence \(\pm f_c\).</p>
 </div>
@@ -526,25 +306,25 @@ f_c-f_m, \qquad f_c, \qquad f_c+f_m
 </div>
 
 <div class="diagram-wrap">
-<svg width="760" height="250" viewBox="0 0 760 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="AM spektrum pro jeden tón">
+<svg viewBox="0 0 760 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="AM spektrum pro jeden tón" style="--w:760px">
   <rect width="760" height="250" fill="#fff"/>
-  <text x="380" y="28" text-anchor="middle" font-size="14" font-weight="700" fill="#1a4a8a">AM spektrum pro jeden tón \(f_m\)</text>
+  <text x="380" y="28" text-anchor="middle" font-size="14" font-weight="700" fill="#1a4a8a">AM spektrum pro jeden tón <tspan class="mi">f</tspan><tspan class="mi" dy="3.4" font-size="10.9">m</tspan><tspan dy="-3.4">​</tspan></text>
   <line x1="70" y1="185" x2="700" y2="185" stroke="#333" stroke-width="1.4"/>
   <line x1="380" y1="195" x2="380" y2="65" stroke="#333" stroke-width="1.2"/>
-  <text x="705" y="189" font-size="12">f</text>
-  <text x="388" y="74" font-size="12">|V(f)|</text>
+  <text x="705" y="189" font-size="12"><tspan class="mi">f</tspan></text>
+  <text x="388" y="62" font-size="12"><tspan class="mr">|</tspan><tspan class="mi">V</tspan><tspan class="mr">(</tspan><tspan class="mi">f</tspan><tspan class="mr">)|</tspan></text>
   <line x1="300" y1="185" x2="300" y2="125" stroke="#1a4a8a" stroke-width="4"/>
   <line x1="380" y1="185" x2="380" y2="75" stroke="#8a1a1a" stroke-width="5"/>
   <line x1="460" y1="185" x2="460" y2="125" stroke="#1a4a8a" stroke-width="4"/>
   <circle cx="300" cy="125" r="5" fill="#1a4a8a"/>
   <circle cx="380" cy="75" r="5" fill="#8a1a1a"/>
   <circle cx="460" cy="125" r="5" fill="#1a4a8a"/>
-  <text x="300" y="210" text-anchor="middle" font-size="12">\(f_c-f_m\)</text>
-  <text x="380" y="210" text-anchor="middle" font-size="12">\(f_c\)</text>
-  <text x="460" y="210" text-anchor="middle" font-size="12">\(f_c+f_m\)</text>
-  <text x="384" y="58" font-size="11" fill="#8a1a1a">nosná</text>
-  <text x="215" y="126" font-size="11" fill="#1a4a8a">dolní postranní složka</text>
-  <text x="470" y="126" font-size="11" fill="#1a4a8a">horní postranní složka</text>
+  <text x="300" y="210" text-anchor="middle" font-size="12"><tspan class="mi">f</tspan><tspan class="mi" dy="2.9" font-size="9.4">c</tspan><tspan class="mr" dy="-2.9">−</tspan><tspan class="mi">f</tspan><tspan class="mi" dy="2.9" font-size="9.4">m</tspan><tspan dy="-2.9">​</tspan></text>
+  <text x="380" y="210" text-anchor="middle" font-size="12"><tspan class="mi">f</tspan><tspan class="mi" dy="2.9" font-size="9.4">c</tspan><tspan dy="-2.9">​</tspan></text>
+  <text x="460" y="210" text-anchor="middle" font-size="12"><tspan class="mi">f</tspan><tspan class="mi" dy="2.9" font-size="9.4">c</tspan><tspan class="mr" dy="-2.9">+</tspan><tspan class="mi">f</tspan><tspan class="mi" dy="2.9" font-size="9.4">m</tspan><tspan dy="-2.9">​</tspan></text>
+  <text x="392" y="81" font-size="11" fill="#8a1a1a">nosná</text>
+  <text x="289" y="122" font-size="11" fill="#1a4a8a" text-anchor="end">dolní postranní složka</text>
+  <text x="471" y="122" font-size="11" fill="#1a4a8a">horní postranní složka</text>
 </svg>
 <p class="diagram-label">U klasické AM s jedním sinusovým modulačním signálem vzniká nosná a dvě postranní složky.</p>
 </div>
@@ -576,27 +356,27 @@ B_T=f_2-f_1
 <p>Kde \(f_1\) je dolní mezní frekvence a \(f_2\) je horní mezní frekvence pásmového signálu. U signálu v základním pásmu se často používá označení \(B\), kde \(B\) odpovídá nejvyšší významné frekvenci modulačního signálu.</p>
 
 <div class="diagram-wrap">
-<svg width="760" height="250" viewBox="0 0 760 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Šířka frekvenčního pásma pásmového signálu">
+<svg viewBox="0 0 760 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Šířka frekvenčního pásma pásmového signálu" style="--w:760px">
   <rect width="760" height="250" fill="#fff"/>
   <text x="380" y="28" text-anchor="middle" font-size="14" font-weight="700" fill="#1a4a8a">šířka frekvenčního pásma pásmového signálu</text>
   <line x1="80" y1="180" x2="700" y2="180" stroke="#333" stroke-width="1.4"/>
   <line x1="120" y1="190" x2="120" y2="80" stroke="#333" stroke-width="1.2"/>
-  <text x="705" y="184" font-size="12">f</text>
-  <text x="128" y="90" font-size="12">|V(f)|</text>
+  <text x="705" y="184" font-size="12"><tspan class="mi">f</tspan></text>
+  <text x="128" y="90" font-size="12"><tspan class="mr">|</tspan><tspan class="mi">V</tspan><tspan class="mr">(</tspan><tspan class="mi">f</tspan><tspan class="mr">)|</tspan></text>
   <path d="M 310 180 C 330 140, 360 92, 410 88 C 455 92, 492 140, 520 180" fill="#dbe9ff" stroke="#1a4a8a" stroke-width="2"/>
   <line x1="310" y1="180" x2="520" y2="180" stroke="#1a4a8a" stroke-width="5" opacity="0.30"/>
   <line x1="310" y1="180" x2="310" y2="194" stroke="#333"/>
   <line x1="520" y1="180" x2="520" y2="194" stroke="#333"/>
   <line x1="415" y1="180" x2="415" y2="194" stroke="#333"/>
-  <text x="310" y="215" text-anchor="middle" font-size="12">\(f_1\)</text>
-  <text x="415" y="215" text-anchor="middle" font-size="12">\(f_c\)</text>
-  <text x="520" y="215" text-anchor="middle" font-size="12">\(f_2\)</text>
+  <text x="310" y="215" text-anchor="middle" font-size="12"><tspan class="mi">f</tspan><tspan class="mr" dy="2.9" font-size="9.4">1</tspan><tspan dy="-2.9">​</tspan></text>
+  <text x="415" y="215" text-anchor="middle" font-size="12"><tspan class="mi">f</tspan><tspan class="mi" dy="2.9" font-size="9.4">c</tspan><tspan dy="-2.9">​</tspan></text>
+  <text x="520" y="215" text-anchor="middle" font-size="12"><tspan class="mi">f</tspan><tspan class="mr" dy="2.9" font-size="9.4">2</tspan><tspan dy="-2.9">​</tspan></text>
   <line x1="310" y1="142" x2="520" y2="142" stroke="#8a1a1a" stroke-width="2" marker-start="url(#arrStart)" marker-end="url(#arrEnd)"/>
   <defs>
     <marker id="arrEnd" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L6,3 z" fill="#8a1a1a"/></marker>
     <marker id="arrStart" markerWidth="8" markerHeight="8" refX="0" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M6,0 L6,6 L0,3 z" fill="#8a1a1a"/></marker>
   </defs>
-  <text x="415" y="133" text-anchor="middle" font-size="12" font-weight="700" fill="#8a1a1a">\(B_T=f_2-f_1\)</text>
+  <text x="415" y="133" text-anchor="middle" font-size="12" font-weight="700" fill="#8a1a1a"><tspan class="mi">B</tspan><tspan class="mi" dy="2.9" font-size="9.4">T</tspan><tspan class="mr" dy="-2.9">=</tspan><tspan class="mi">f</tspan><tspan class="mr" dy="2.9" font-size="9.4">2</tspan><tspan class="mr" dy="-2.9">−</tspan><tspan class="mi">f</tspan><tspan class="mr" dy="2.9" font-size="9.4">1</tspan><tspan dy="-2.9">​</tspan></text>
 </svg>
 <p class="diagram-label">Šířka pásma není poloha signálu na frekvenční ose. Je to rozdíl horní a dolní mezní frekvence.</p>
 </div>
@@ -655,11 +435,11 @@ f_s > 2B
 </div>
 
 <div class="diagram-wrap">
-<svg width="760" height="300" viewBox="0 0 760 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vzorkování a aliasing">
+<svg viewBox="0 0 760 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vzorkování a aliasing" style="--w:760px">
   <rect width="760" height="300" fill="#fff"/>
   <text x="380" y="28" text-anchor="middle" font-size="14" font-weight="700" fill="#1a4a8a">vzorkování signálu v základním pásmu</text>
 
-  <text x="90" y="58" font-size="13" font-weight="700" fill="#168a4a">bez aliasingu: \(f_s > 2B\)</text>
+  <text x="90" y="58" font-size="13" font-weight="700" fill="#168a4a">bez aliasingu: <tspan class="mi">f</tspan><tspan class="mi" dy="3.1" font-size="10.1">s</tspan><tspan class="mr" dy="-3.1"> &gt; 2</tspan><tspan class="mi">B</tspan></text>
   <line x1="80" y1="125" x2="700" y2="125" stroke="#333" stroke-width="1.2"/>
   <path d="M 175 125 C 190 100, 215 80, 245 80 C 275 80, 300 100, 315 125" fill="#e6fff0" stroke="#168a4a" stroke-width="2"/>
   <path d="M 350 125 C 365 100, 390 80, 420 80 C 450 80, 475 100, 490 125" fill="#e6fff0" stroke="#168a4a" stroke-width="2"/>
@@ -668,7 +448,7 @@ f_s > 2B
   <text x="420" y="148" text-anchor="middle" font-size="11">originál</text>
   <text x="595" y="148" text-anchor="middle" font-size="11">kopie</text>
 
-  <text x="90" y="178" font-size="13" font-weight="700" fill="#8a1a1a">aliasing: \(f_s\) je příliš malé</text>
+  <text x="90" y="178" font-size="13" font-weight="700" fill="#8a1a1a">aliasing: <tspan class="mi">f</tspan><tspan class="mi" dy="3.1" font-size="10.1">s</tspan><tspan dy="-3.1">​</tspan> je příliš malé</text>
   <line x1="80" y1="245" x2="700" y2="245" stroke="#333" stroke-width="1.2"/>
   <path d="M 235 245 C 255 210, 290 190, 330 190 C 370 190, 405 210, 425 245" fill="#fff0f0" stroke="#8a1a1a" stroke-width="2"/>
   <path d="M 335 245 C 355 210, 390 190, 430 190 C 470 190, 505 210, 525 245" fill="#fff0f0" stroke="#8a1a1a" stroke-width="2" opacity="0.75"/>
@@ -726,28 +506,28 @@ N=2B_TT_0
 <p>Význam je jednoduchý: čím širší pásmo sledujeme a čím delší časový interval chceme popsat, tím více vzorků potřebujeme.</p>
 
 <div class="diagram-wrap">
-<svg width="760" height="270" viewBox="0 0 760 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pásmové vzorkování">
+<svg viewBox="0 0 760 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pásmové vzorkování" style="--w:760px">
   <rect width="760" height="270" fill="#fff"/>
-  <text x="380" y="28" text-anchor="middle" font-size="14" font-weight="700" fill="#1a4a8a">proč u pásmového signálu řešíme \(B_T\), ne jen \(f_c\)</text>
+  <text x="380" y="28" text-anchor="middle" font-size="14" font-weight="700" fill="#1a4a8a">proč u pásmového signálu řešíme <tspan class="mi">B</tspan><tspan class="mi" dy="3.4" font-size="10.9">T</tspan><tspan dy="-3.4">​</tspan>, ne jen <tspan class="mi">f</tspan><tspan class="mi" dy="3.4" font-size="10.9">c</tspan><tspan dy="-3.4">​</tspan></text>
   <line x1="70" y1="190" x2="700" y2="190" stroke="#333" stroke-width="1.4"/>
-  <text x="705" y="194" font-size="12">f</text>
+  <text x="705" y="194" font-size="12"><tspan class="mi">f</tspan></text>
   <path d="M 430 190 C 450 145, 480 105, 525 105 C 570 105, 600 145, 620 190" fill="#dbe9ff" stroke="#1a4a8a" stroke-width="2"/>
   <line x1="430" y1="190" x2="620" y2="190" stroke="#1a4a8a" stroke-width="5" opacity="0.28"/>
   <line x1="525" y1="200" x2="525" y2="80" stroke="#8a1a1a" stroke-width="1.5" stroke-dasharray="5,4"/>
   <line x1="430" y1="190" x2="430" y2="205" stroke="#333"/>
   <line x1="620" y1="190" x2="620" y2="205" stroke="#333"/>
-  <text x="430" y="226" text-anchor="middle" font-size="12">\(f_1\)</text>
-  <text x="525" y="226" text-anchor="middle" font-size="12">\(f_c\)</text>
-  <text x="620" y="226" text-anchor="middle" font-size="12">\(f_2\)</text>
+  <text x="430" y="226" text-anchor="middle" font-size="12"><tspan class="mi">f</tspan><tspan class="mr" dy="2.9" font-size="9.4">1</tspan><tspan dy="-2.9">​</tspan></text>
+  <text x="525" y="226" text-anchor="middle" font-size="12"><tspan class="mi">f</tspan><tspan class="mi" dy="2.9" font-size="9.4">c</tspan><tspan dy="-2.9">​</tspan></text>
+  <text x="620" y="226" text-anchor="middle" font-size="12"><tspan class="mi">f</tspan><tspan class="mr" dy="2.9" font-size="9.4">2</tspan><tspan dy="-2.9">​</tspan></text>
   <line x1="430" y1="140" x2="620" y2="140" stroke="#8a1a1a" stroke-width="2" marker-start="url(#arrStart2)" marker-end="url(#arrEnd2)"/>
   <defs>
     <marker id="arrEnd2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L6,3 z" fill="#8a1a1a"/></marker>
     <marker id="arrStart2" markerWidth="8" markerHeight="8" refX="0" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M6,0 L6,6 L0,3 z" fill="#8a1a1a"/></marker>
   </defs>
-  <text x="525" y="132" text-anchor="middle" font-size="12" font-weight="700" fill="#8a1a1a">obsazené pásmo \(B_T\)</text>
+  <text x="634" y="144" text-anchor="start" font-size="12" font-weight="700" fill="#8a1a1a">obsazené pásmo <tspan class="mi">B</tspan><tspan class="mi" dy="2.9" font-size="9.4">T</tspan><tspan dy="-2.9">​</tspan></text>
   <text x="230" y="102" text-anchor="middle" font-size="13" fill="#555">Nosná může být velmi vysoko.</text>
   <text x="230" y="124" text-anchor="middle" font-size="13" fill="#555">Signál ale zabírá jen omezené pásmo.</text>
-  <path d="M 315 122 C 350 125, 380 140, 420 158" fill="none" stroke="#888" stroke-width="1.5" marker-end="url(#simpleArr)"/>
+  <path d="M 346 121 C 372 124, 396 138, 420 156" fill="none" stroke="#888" stroke-width="1.5" marker-end="url(#simpleArr)"/>
   <marker id="simpleArr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L6,3 z" fill="#888"/></marker>
 </svg>
 <p class="diagram-label">U pásmového signálu je důležitá šířka obsazeného pásma \(B_T\). Vysoká nosná \(f_c\) sama o sobě neurčuje informační šířku pásma.</p>
@@ -807,12 +587,9 @@ f_s > 2f_{max}=2\cdot1005\,\text{kHz}=2010\,\text{kHz}
 <p>To je výrazně více než samotná informační šířka pásma. Pásmové vzorkování využívá fakt, že signál zabírá jen omezený interval frekvencí, ne celý prostor od nuly po nosnou.</p>
 
 <div class="ok"><strong>Pointa příkladu:</strong> signál může ležet kolem 1 MHz, ale jeho informační pásmo může být jen 10 kHz. Proto je dobré rozlišovat nejvyšší frekvenci signálu a šířku obsazeného pásma.</div>
-  <div class="diagram-wrap" style="margin-top:24px;">
-    <img src="file:///C:/Users/Jan%20Zenbook/Downloads/c59b3e06-9bc6-43da-8791-eb35bcaedc14.png" alt="Vložený obrázek" style="max-width:100%;height:auto;border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,0.14);">
-  </div>
 <hr class="sec">
 
-<h2 id="s10">10. Shrnutí ke státnicím</h2>
+<h2 id="s10" class="exam">10. Shrnutí ke státnicím</h2>
 
 <div class="ok">
 <strong>Krátká odpověď:</strong> Nízkofrekvenční signál má spektrum soustředěné kolem nulové frekvence. Fourierovým popisem získáme komplexní spektrum, které lze rozdělit na magnitudové a fázové spektrum. Magnituda říká velikost jednotlivých frekvenčních složek, fáze jejich posunutí. Modulací se nízkofrekvenční signál přenese na vysokofrekvenční nosnou, což se ve frekvenční oblasti projeví přesunem spektra do okolí \(\pm f_c\). U AM vzniká nosná a dvě postranní pásma, u DSB-SC dvě postranní pásma bez nosné, u SSB pouze jedno postranní pásmo. Šířka pásma pásmového signálu je \(B_T=f_2-f_1\). Pro základní pásmo platí vzorkovací podmínka \(f_s>2f_{max}\), zatímco u pásmového signálu lze při splnění podmínek využít vzorkování podle obsazené šířky pásma, zjednodušeně \(f_s>2B_T\). Druhý Nyquistův teorém říká, že počet potřebných vzorků na intervalu \(T_0\) je \(N=2B_TT_0\).
@@ -843,7 +620,7 @@ f_s > 2f_{max}=2\cdot1005\,\text{kHz}=2010\,\text{kHz}
 <p class="small">Nízkofrekvenční signál je informační signál v základním pásmu, takže jeho spektrum leží kolem nulové frekvence. Spektrum je obecně komplexní, proto se popisuje magnitudou a fází. Magnitudové spektrum ukazuje velikost jednotlivých frekvenčních složek, fázové spektrum jejich posun. Při modulaci se informační signál převede na nosnou frekvenci \(f_c\). Ve frekvenční oblasti to znamená přesun spektra z okolí nuly do okolí nosné frekvence. U AM vzniká nosná a dvě postranní pásma, u DSB-SC jsou dvě postranní pásma bez nosné a u SSB pouze jedno postranní pásmo. Šířka pásma pásmového signálu je rozdíl horní a dolní mezní frekvence \(B_T=f_2-f_1\). Pro vzorkování signálu v základním pásmu platí \(f_s>2f_{max}\). U pásmových signálů s vysokou nosnou by to bylo nepraktické, proto se využívá pásmové vzorkování, kde rozhoduje obsazená šířka pásma. Zjednodušeně platí \(f_s>2B_T\), pokud se spektrální kopie po vzorkování nepřekryjí.</p>
 
 </div>
-<script defer src="../shared/navbar-inject.js"></script>
+<script defer src="../shared/site.js"></script>
 </body>
 </html>
 

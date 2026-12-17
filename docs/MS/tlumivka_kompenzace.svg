@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 350" class="w-full">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 362" class="w-full">
   <!-- LEVÁ ČÁST: PRACOVNÍ PROUD -->
   <g transform="translate(50, 20)">
     <text x="150" y="20" font-family="sans-serif" font-weight="bold" font-size="16" fill="#1f2937" text-anchor="middle">Pracovní proud (50 Hz)</text>

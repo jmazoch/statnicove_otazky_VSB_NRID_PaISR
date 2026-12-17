@@ -1,121 +1,29 @@
 <!DOCTYPE html>
-<html lang="cs">
+<html lang="cs" data-subject="pmzs">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Státnicová otázka 11: Amplitudové a úhlové analogové modulace</title>
-    <style>* { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: 'Georgia', serif; font-size: 15px; line-height: 1.75; color: #1a1a1a; background: #fafaf8; }
-.page { max-width: 900px; margin: 0 auto; padding: 40px 48px; background: #fff; box-shadow: 0 2px 24px rgba(0,0,0,0.08); }
-h1 { font-size: 26px; font-weight: 700; color: #1a1a1a; border-bottom: 3px solid #1a4a8a; padding-bottom: 12px; margin-bottom: 6px; }
-.subtitle { font-size: 13px; color: #666; margin-bottom: 36px; font-style: italic; }
-h2 { font-size: 19px; font-weight: 700; color: #1a4a8a; margin: 36px 0 10px; padding-left: 12px; border-left: 4px solid #1a4a8a; }
-h3 { font-size: 15px; font-weight: 700; color: #2a2a2a; margin: 20px 0 8px; }
-p { margin: 8px 0 10px; text-align: justify; }
-.def { background: #eef4ff; border-left: 4px solid #1a4a8a; padding: 10px 16px; margin: 12px 0; font-style: italic; border-radius: 0 6px 6px 0; color: #1a3a6a; }
-.note { background: #fffbea; border-left: 4px solid #c8960c; padding: 10px 16px; margin: 12px 0; border-radius: 0 6px 6px 0; font-size: 14px; }
-.danger { background: #fff0f0; border-left: 4px solid #8a1a1a; padding: 10px 16px; margin: 12px 0; border-radius: 0 6px 6px 0; font-size: 14px; }
-ul, ol { margin: 8px 0 10px 24px; }
-li { margin-bottom: 4px; }
-table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 14px; }
-th { background: #1a4a8a; color: #fff; padding: 8px 12px; text-align: left; }
-td { padding: 7px 12px; border-bottom: 1px solid #e0e0e0; vertical-align: top; }
-tr:nth-child(even) td { background: #f5f8ff; }
-.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 14px 0; }
-.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin: 14px 0; }
-.card { background: #f5f8ff; border: 1px solid #c8d8f0; border-radius: 8px; padding: 12px 14px; }
-.card h4 { font-size: 13px; color: #1a4a8a; margin-bottom: 6px; font-weight: 700; }
-.card p { font-size: 13px; margin: 0; text-align: left; }
-.toc { background: #f0f4fa; border: 1px solid #c0cfea; border-radius: 8px; padding: 16px 20px; margin-bottom: 28px; }
-.toc h3 { color: #1a4a8a; margin-bottom: 10px; font-size: 14px; }
-.toc ol { font-size: 13px; }
-.toc li { margin-bottom: 3px; }
-.toc a { color: #1a4a8a; text-decoration: none; }
-.toc a:hover { text-decoration: underline; }
-code { background: #f0f4ff; padding: 1px 5px; border-radius: 3px; font-family: 'Courier New', monospace; font-size: 13px; color: #1a4a8a; }
-pre { background:#0f172a; color:#e5e7eb; padding:12px 16px; border-radius:8px; overflow-x:auto; font-size:13px; line-height:1.45; margin:14px 0; }
-pre code { background: transparent; color: inherit; padding:0; }
-.flow { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 14px 0; justify-content: center; }
-.fbox { background: #f0f4ff; border: 1.5px solid #1a4a8a; border-radius: 6px; padding: 7px 14px; font-size: 13px; font-weight: 600; color: #1a4a8a; }
-.farr { font-size: 20px; color: #888; }
-hr.sec { border: none; border-top: 2px solid #e8eef8; margin: 36px 0; }
-@media print { body { background:#fff; } .page { box-shadow:none; padding: 24px 36px; } }
-.figure { background:#f8fbff; border:1px solid #d8e3f4; border-radius:8px; padding:12px; margin:14px 0; text-align:center; }
-.figure img { max-width:100%; height:auto; border-radius:6px; display:block; margin:0 auto; }
-.figcap { font-size:13px; color:#53698f; margin-top:8px; font-style:italic; text-align:center; }
-.podcast-wrap { position: fixed; left: calc(50% + 472px); top: 50%; transform: translateY(-50%); z-index: 80; width: 58px; height: 520px; margin: 0; display: flex; align-items: center; justify-content: center; background: rgba(255,253,248,0.96); border: 1px solid rgba(31,36,31,0.16); border-radius: 999px; box-shadow: 0 12px 34px rgba(0,0,0,0.18); }
-.podcast-label { display: none; }
-.podcast-toggle { display: none; }
-.podcast-player { width: 480px; height: 38px; transform: rotate(90deg); transform-origin: center; flex: 0 0 auto; }
-@media (max-width: 1120px) { .podcast-wrap { left: auto; right: 8px; } }
-@media (max-width: 760px) { .podcast-toggle { position: fixed; right: 14px; bottom: 14px; z-index: 82; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border: 0; border-radius: 999px; background: #1a4a8a; color: #fff; font-family: Arial, sans-serif; font-size: 13px; font-weight: 800; box-shadow: 0 10px 28px rgba(0,0,0,0.22); cursor: pointer; } .podcast-wrap { display: none; left: 12px; right: 12px; bottom: 72px; top: auto; transform: none; width: auto; height: auto; min-height: 54px; border-radius: 14px; padding: 8px 10px; } .podcast-wrap.is-open { display: flex; } .podcast-label { display: none; } .podcast-player { width: 100%; max-width: 520px; transform: none; } }
-</style>
-<link rel="stylesheet" href="../shared/navbar-styles.css">
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../shared/katex/katex.min.css">
+<link rel="stylesheet" href="../shared/site.css">
+<script defer src="../shared/katex/katex.min.js"></script>
+<script defer src="../shared/katex/auto-render.min.js"></script>
 </head>
 <body>
 <header class="topbar" id="topbar">
-    <div class="topbar-inner">
-        <a class="brand" href="../index.html" aria-label="Hlavní stránka">
-            <strong>Státnicové otázky</strong>
-            <span>README a přehled vypracovaných HTML otázek</span>
-        </a>
-        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Otevřít menu" id="navToggle">
-            <span aria-hidden="true"></span>
-        </button>
-        <nav class="nav-links" id="site-nav">
-            <a href="../index.html">Main</a>
-            <a href="../index.html#otazky">Otázky</a>
-            <div class="nav-item" id="nav-rs">
-                <a href="../index.html#rs">RS (1–7) <span class="nav-chevron">▼</span></a>
-                <div class="nav-dropdown">
-                    <a href="../RS/1_RS_synteza_spojitech_regulacnich_obvodu.html">1. Syntéza spojitých regulačních...</a>
-                    <a href="../RS/2_RS_prakticke_aspekty_pid_regulatoru.html">2. Praktické aspekty PID...</a>
-                    <a href="../RS/3_RS_stavova_regulace.html">3. Stavová regulace</a>
-                    <a href="../RS/4_RS_rozvetvene_a_vicerozmerne_regulacni_obvody.html">4. Rozvětvené a vícerozměrné...</a>
-                    <a href="../RS/5_RS_synteza_nelinearnich_r_o.html">5. Syntéza nelineárních...</a>
-                    <a href="../RS/6_RS_staticka_optimalizace.html">6. Statická optimalizace</a>
-                    <a href="../RS/7_RS_dynamicka_optimalizace.html">7. Dynamická optimalizace</a>
-                </div>
-            </div>
-            <div class="nav-item" id="nav-pmzs">
-                <a href="../index.html#pmzs">PMZS (8–14) <span class="nav-chevron">▼</span></a>
-                <div class="nav-dropdown">
-                    <a href="8_statnice_okenni_funkce.html">8. Váhové okenní funkce</a>
-                    <a href="9_statnice_frekvencni.html">9. Analýzy diskrétního signálu</a>
-                    <a href="10_frekvencni_spektra_modulace.html">10. Frekvenční spektra...</a>
-                    <a href="11_Amplitudové analogové modulace, úhlové analogové modulace.html">11. Amplitudové modulace...</a>
-                    <a href="12_Systémy pro zpracování signálu.html">12. Systémy pro zpracování...</a>
-                    <a href="13_prevody_PCM_PAM_PWM_PPM_PNM.html">13. Převod analogové...</a>
-                    <a href="14_Digitální modulace signálu.html">14. Digitální modulace</a>
-                </div>
-            </div>
-            <div class="nav-item" id="nav-ms">
-                <a href="../index.html#ms">MS (15–20) <span class="nav-chevron">▼</span></a>
-                <div class="nav-dropdown">
-                    <a href="#">15. Vlastnosti měřicího systému</a>
-                    <a href="../MS/16_priciny_vzniku_chyb_v_mericich_informacnich_systemech.html">16. Příčiny chyb...</a>
-                    <a href="../MS/17_Statistické_parametry_měřícího_signálu.html">17. Statistické parametry...</a>
-                    <a href="../MS/18_Statické_a_dynamické_vlastnosti_MIS.html">18. Statické a dynamické...</a>
-                    <a href="../MS/19_Přehled základních typů drátových a bezdrátový.html">19. Přehled drátových a bezdrátových sběrnic</a>
-                    <a href="../MS/20_EMC.html">20. EMC a kvalita signálu</a>
-                </div>
-            </div>
-            <div class="nav-item" id="nav-paisr">
-                <a href="../index.html#paisr">PaISR <span class="nav-chevron">▼</span></a>
-                <div class="nav-dropdown">
-                    <a href="../PaISR/statnice_freertos.html">FreeRTOS</a>
-                    <a href="../PaISR/SW_Engineering.html">SWI</a>
-                    <a href="../PaISR/mobilni_platformy_statnice.html">Android</a>
-                </div>
-            </div>
-        </nav>
-    </div>
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html" aria-label="Hlavní stránka">
+      <strong>Státnicové otázky</strong>
+      <span>README a přehled vypracovaných HTML otázek</span>
+    </a>
+  </div>
 </header>
 <div class="page">
 <h1>Otázka 11: Amplitudové a úhlové analogové modulace</h1>
 <p class="subtitle">Vypracovaná státnicová otázka · Řídicí a informační systémy 2026 · Podklady: přednášky a skripta PMZS</p>
 
-<button class="podcast-toggle" type="button" aria-label="Podcast" onclick="var p=this.nextElementSibling;if(p){p.classList.toggle('is-open');this.textContent=p.classList.contains('is-open')?'X':'▶';}">▶</button><div class="podcast-wrap"><span class="podcast-label">Podcast</span><audio class="podcast-player" controls preload="none" src="../podcast/11.%20Amplitudov%C3%A9%20analogov%C3%A9%20modulace.m4a">Váš prohlížeč nepodporuje audio přehrávač.</audio></div>
+<div class="podcast"><span class="podcast-label">Podcast</span><audio controls preload="none" src="../podcast/11.%20Amplitudov%C3%A9%20analogov%C3%A9%20modulace.m4a">Váš prohlížeč nepodporuje audio přehrávač.</audio></div>
     <div class="meta-info">
         <strong>Obor:</strong> NMgr. Řídicí a informační systémy<br>
         <strong>Téma:</strong> Amplitudové analogové modulace, úhlové analogové modulace. Analýza modulovaného vysokofrekvenčního
@@ -126,40 +34,40 @@ DSB-SC, SSB-SC, QM, PM, FM). <br>
     <!-- SEKCE 1 -->
     <h2>1. Analýza modulovaného VF signálu</h2>
     <div class="def">
-        <strong>Pásmový signál <span class="math"><i>v(t)</i></span>:</strong> Signál přenášející informaci přes komunikační kanál, který má své nenulové frekvenční spektrum koncentrované v okolí vysokofrekvenční nosné frekvence <span class="math"><i>f<sub>c</sub></i></span>.<br><br>
-        Každý pásmový signál lze definovat pomocí komplexní obálky <span class="math"><i>g(t)</i></span> a nosné úhlové frekvence <span class="math">&omega;<sub>c</sub></span> jako:
+        <strong>Pásmový signál \(v(t)\):</strong> Signál přenášející informaci přes komunikační kanál, který má své nenulové frekvenční spektrum koncentrované v okolí vysokofrekvenční nosné frekvence \(f_c\).<br><br>
+        Každý pásmový signál lze definovat pomocí komplexní obálky \(g(t)\) a nosné úhlové frekvence \(\omega_c\) jako:
         <br>
-        <div class="math-block"><i>v(t)</i> = Re { <i>g(t)</i> &middot; e<sup> <i>j&omega;<sub>c</sub>t</i></sup> }</div>
+        <div class="math-block">\[v(t) = \operatorname{Re} \{ g(t) \cdot e^{j\omega_ct} \}\]</div>
     </div>
 
     <div class="grid2">
         <div class="card">
             <h3>Polární tvar</h3>
-            <p><code>v(t) = R(t) &middot; cos(&omega;<sub>c</sub>t + &theta;(t))</code></p>
+            <p>\(v(t) = R(t) \cdot\cos(\omega_ct + \theta(t))\)</p>
             <ul>
-                <li><strong>R(t):</strong> Amplitudová modulační složka (reálná obálka).</li>
-                <li><strong>&theta;(t):</strong> Fázová modulační složka.</li>
+                <li><strong>\(R(t)\):</strong> Amplitudová modulační složka (reálná obálka).</li>
+                <li><strong>\(\theta(t)\):</strong> Fázová modulační složka.</li>
             </ul>
         </div>
         <div class="card">
             <h3>Kartézský tvar</h3>
-            <p><code>v(t) = x(t) &middot; cos(&omega;<sub>c</sub>t) - y(t) &middot; sin(&omega;<sub>c</sub>t)</code></p>
+            <p>\(v(t) = x(t) \cdot\cos(\omega_ct) - y(t) \cdot\sin(\omega_ct)\)</p>
             <ul>
-                <li><strong>x(t):</strong> Soufázová (in-phase) složka.</li>
-                <li><strong>y(t):</strong> Kvadraturní složka.</li>
+                <li><strong>\(x(t)\):</strong> Soufázová (in-phase) složka.</li>
+                <li><strong>\(y(t)\):</strong> Kvadraturní složka.</li>
             </ul>
         </div>
     </div>
 
     <p>Při převodu do frekvenční oblasti získáváme <strong>komplexní spektrální funkci</strong>, kterou dále dělíme na:</p>
     <ul>
-        <li><strong>Amplitudové spektrum |W<sub>m</sub>(f)|:</strong> Určuje velikost (amplitudu) jednotlivých frekvenčních složek.</li>
-        <li><strong>Fázové spektrum &Theta;<sub>m</sub>(f):</strong> Určuje fázové posuny jednotlivých frekvenčních složek (u AM je pro kladnou obálku nulové, u DSB-SC skáče o &pi;).</li>
-        <li><strong>Výkonové spektrum |P<sub>m</sub>(f)|:</strong> Je úměrné druhé mocnině amplitudového spektra a ukazuje rozložení energie signálu.</li>
+        <li><strong>Amplitudové spektrum \(|W_m(f)|\):</strong> Určuje velikost (amplitudu) jednotlivých frekvenčních složek.</li>
+        <li><strong>Fázové spektrum \(\Theta_m(f)\):</strong> Určuje fázové posuny jednotlivých frekvenčních složek (u AM je pro kladnou obálku nulové, u DSB-SC skáče o \(\pi\)).</li>
+        <li><strong>Výkonové spektrum \(|P_m(f)|\):</strong> Je úměrné druhé mocnině amplitudového spektra a ukazuje rozložení energie signálu.</li>
     </ul>
 
     <div class="note">
-        <strong>Princip do frekvenční oblasti (Spektrum):</strong> Z původního frekvenčního spektra (ležícího kolem 0 Hz) dojde při modulaci k "přesunutí" spektra přesně k nosné frekvenci &plusmn; f<sub>c</sub>.
+        <strong>Princip do frekvenční oblasti (Spektrum):</strong> Z původního frekvenčního spektra (ležícího kolem 0 Hz) dojde při modulaci k "přesunutí" spektra přesně k nosné frekvenci \(\pm f_c\).
     </div>
 
     <div class="danger">
@@ -170,39 +78,39 @@ DSB-SC, SSB-SC, QM, PM, FM). <br>
     <h2>2. Amplitudové analogové modulace (Lineární)</h2>
 
     <div class="def">
-        Amplitudové modulace jsou <strong>lineární</strong>. Komplexní obálka <span class="math"><i>g(t)</i></span> je lineární funkcí modulačního signálu <span class="math"><i>m(t)</i></span>. Platí u nich princip superpozice – frekvenční spektra se sčítají, aniž by vznikaly nové (kombinační) frekvence.
+        Amplitudové modulace jsou <strong>lineární</strong>. Komplexní obálka \(g(t)\) je lineární funkcí modulačního signálu \(m(t)\). Platí u nich princip superpozice – frekvenční spektra se sčítají, aniž by vznikaly nové (kombinační) frekvence.
     </div>
 
     <table>
         <tr>
             <th>Modulace</th>
-            <th>Komplexní obálka g(t)</th>
+            <th>Komplexní obálka \(g(t)\)</th>
             <th>Spektrum / Šířka pásma</th>
             <th>Detekce a Vlastnosti</th>
         </tr>
         <tr>
             <td><strong>AM</strong> (Klasická)</td>
-            <td><code>1 + m(t)</code></td>
-            <td>Nosná + horní a dolní postranní pásmo.<br>Šířka: 2B</td>
+            <td>\(1 + m(t)\)</td>
+            <td>Nosná + horní a dolní postranní pásmo.<br>Šířka: \(2B\)</td>
             <td><strong>Levná demodulace:</strong> Obálkový detektor. Nízká energetická účinnost (většina výkonu se plýtvá na nesení nosné vlny). Pro harmonický signál má přesně 3 spektrální čáry.</td>
         </tr>
         <tr>
             <td><strong>DSB-SC</strong></td>
-            <td><code>m(t)</code></td>
-            <td>Horní a dolní pásmo (nosná je zcela potlačena).<br>Šířka: 2B</td>
+            <td>\(m(t)\)</td>
+            <td>Horní a dolní pásmo (nosná je zcela potlačena).<br>Šířka: \(2B\)</td>
             <td><strong>100% energetická účinnost</strong>. Vyžaduje dražší <strong>multiplikativní detektor</strong> s přesnou fázovou synchronizací (Costasova smyčka).</td>
         </tr>
         <tr>
             <td><strong>SSB-SC</strong></td>
-            <td><code>m(t) &plusmn; j m&#770;(t)</code></td>
-            <td>Přenáší se jen JEDNO postranní pásmo.<br>Šířka: B</td>
+            <td>\(m(t) \pm j \hat{m}(t)\)</td>
+            <td>Přenáší se jen JEDNO postranní pásmo.<br>Šířka: \(B\)</td>
             <td><strong>Úspora pásma na polovinu.</strong> Tvorba fázového posunu o 90&deg; vyžaduje matematickou <strong>Hilbertovu transformaci</strong> modulačního signálu.</td>
         </tr>
         <tr>
             <td><strong>QM</strong> (Kvadraturní)</td>
-            <td><code>m<sub>1</sub>(t) + j m<sub>2</sub>(t)</code></td>
-            <td>Dva nezávislé signály na stejné f<sub>c</sub>.<br>Šířka: 2B</td>
-            <td><strong>Ortogonalita:</strong> Moduluje na cos(&omega;<sub>c</sub>t) a sin(&omega;<sub>c</sub>t). Demodulace pomocí IQ detektoru.</td>
+            <td>\(m_1(t) + j m_2(t)\)</td>
+            <td>Dva nezávislé signály na stejné \(f_c\).<br>Šířka: \(2B\)</td>
+            <td><strong>Ortogonalita:</strong> Moduluje na \(\cos(\omega_ct)\) a \(\sin(\omega_ct)\). Demodulace pomocí IQ detektoru.</td>
         </tr>
     </table>
 
@@ -211,39 +119,39 @@ DSB-SC, SSB-SC, QM, PM, FM). <br>
     </div>
 
     <h3>2.1 Klasická Amplitudová modulace (AM)</h3>
-    <p>Komplexní obálka: <span class="math"><i>g(t)</i> = 1 + <i>m(t)</i></span>. Ve spektru dominuje nosná vlna. Fázové spektrum u standardní AM bez zpoždění nabývá nulových hodnot (pokud nedojde k přemodulování).</p>
+    <p>Komplexní obálka: \(g(t) = 1 + m(t)\). Ve spektru dominuje nosná vlna. Fázové spektrum u standardní AM bez zpoždění nabývá nulových hodnot (pokud nedojde k přemodulování).</p>
     <div class="plot-container">
-        <img id="time_am" alt="AM Časový průběh" />
-        <div class="plot-caption">Časový průběh AM. Červeně m(t) posunuté o +1, modře VF signál. Osa x = čas t [s], Osa y = amplituda v(t).</div>
+        <img id="time_am" alt="AM Časový průběh" style="--w:860px">
+        <div class="plot-caption">Časový průběh AM. Červeně \(m(t)\) posunuté o \(+1\), modře VF signál. Osa x = čas t [s], Osa y = amplituda \(v(t)\).</div>
     </div>
     <div class="plot-container">
-        <img id="spec_am" alt="AM Spektra" />
+        <img id="spec_am" alt="AM Spektra" style="--w:860px">
         <div class="plot-caption">Amplitudové, fázové a výkonové spektrum AM. Fáze je na všech složkách nulová (body leží na ose). V amplitudě a výkonu dominuje středová nosná vlna.</div>
     </div>
 
     <h3>2.2 DSB-SC (Double-Sideband Suppressed-Carrier)</h3>
-    <p>Komplexní obálka: <span class="math"><i>g(t)</i> = <i>m(t)</i></span>. Nosná vlna chybí. Při průchodu nulu se fáze otočí o 180&deg; (&pi;), což se projeví i ve fázovém spektru.</p>
+    <p>Komplexní obálka: \(g(t) = m(t)\). Nosná vlna chybí. Při průchodu nulu se fáze otočí o \(180^\circ\) (\(\pi\)), což se projeví i ve fázovém spektru.</p>
     <div class="plot-container">
-        <img id="time_dsb" alt="DSB-SC Časový průběh" src="transmitted-audio-signal-dsb-sc.png" data-preserve="true" style="max-width:80%;height:auto;display:block;margin:0 auto;" />
-        <div class="plot-caption">Časový průběh DSB-SC. Modře je signál, červeně obálka tvořená absolutní hodnotou |m(t)|. V místě nuly dochází ke skoku fáze.</div>
+        <img id="time_dsb" alt="DSB-SC Časový průběh" src="transmitted-audio-signal-dsb-sc.png" data-preserve="true" style="--w:720px">
+        <div class="plot-caption">Časový průběh DSB-SC. Modře je signál, červeně obálka tvořená absolutní hodnotou \(|m(t)|\). V místě nuly dochází ke skoku fáze.</div>
     </div>
     <div class="plot-container">
-        <img id="spec_dsb" alt="DSB-SC Spektra" />
+        <img id="spec_dsb" alt="DSB-SC Spektra" style="--w:860px">
         <div class="plot-caption">Spektra DSB-SC. Nosná fc je potlačena, výkon leží výhradně v postranních pásmech. Fázové spektrum se symetricky překlápí.</div>
     </div>
 
     <h3>2.3 SSB-SC (LSSB a USSB)</h3>
-    <p>Využívá Hilbertovu transformaci k odříznutí jednoho postranního pásma. <span class="math"><i>g(t)</i> = <i>m(t)</i> &plusmn; j&middot;<i>m&#770;(t)</i></span>.</p>
+    <p>Využívá Hilbertovu transformaci k odříznutí jednoho postranního pásma. \(g(t) = m(t) \pm j\cdot\hat{m}(t)\).</p>
     <div class="plot-container">
-        <img id="spec_ssb" alt="SSB Spektra" />
+        <img id="spec_ssb" alt="SSB Spektra" style="--w:860px">
         <div class="plot-caption">Triády spekter pro LSSB (vlevo - nižší frekvence pod fc) a USSB (vpravo - vyšší frekvence nad fc).</div>
     </div>
 
     <h3>2.4 Kvadraturní modulace (QM)</h3>
-    <p>Přenáší dva nezávislé signály na jedné nosné pomocí složek I a Q posunutých o 90&deg;. <span class="math"><i>g(t)</i> = <i>m<sub>1</sub>(t)</i> + j &middot; <i>m<sub>2</sub>(t)</i></span>.</p>
+    <p>Přenáší dva nezávislé signály na jedné nosné pomocí složek I a Q posunutých o 90&deg;. \(g(t) = m_1(t) + j \cdot m_2(t)\).</p>
     <div class="plot-container">
-        <img id="spec_qm" alt="QM Spektra" />
-        <div class="plot-caption">Spektra QM modulace. Amplituda obou signálů se překrývá v pásmu, odlišení zajišťuje fázové spektrum (posun &pi;/2).</div>
+        <img id="spec_qm" alt="QM Spektra" style="--w:860px">
+        <div class="plot-caption">Spektra QM modulace. Amplituda obou signálů se překrývá v pásmu, odlišení zajišťuje fázové spektrum (posun \(\pi/2\)).</div>
     </div>
 
     <!-- SEKCE 3 -->
@@ -257,42 +165,42 @@ DSB-SC, SSB-SC, QM, PM, FM). <br>
     </div>
 
     <h3>3.1 Fázová modulace (PM)</h3>
-    <p>Odchylka okamžité fáze je <strong>přímo úměrná</strong> informačnímu signálu <span class="math"><i>m(t)</i></span>. <span class="math">&theta;(t) = <i>D<sub>p</sub></i> &middot; <i>m(t)</i></span>.</p>
+    <p>Odchylka okamžité fáze je <strong>přímo úměrná</strong> informačnímu signálu \(m(t)\). \(\theta(t) = D_p \cdot m(t)\).</p>
     <div class="plot-container">
-        <img id="time_pm" alt="PM Časový průběh" />
-        <div class="plot-caption">Časový průběh PM. Při použití čtvercového modulačního signálu m(t) (červeně) dochází k okamžitým, skokovým změnám fáze nosné vlny (modře) – v průběhu vznikají zřetelné zlomy.</div>
+        <img id="time_pm" alt="PM Časový průběh" style="--w:860px">
+        <div class="plot-caption">Časový průběh PM. Při použití čtvercového modulačního signálu \(m(t)\) (červeně) dochází k okamžitým, skokovým změnám fáze nosné vlny (modře) – v průběhu vznikají zřetelné zlomy.</div>
     </div>
     <div class="plot-container">
-        <img id="spec_pm" alt="PM Spektra" />
-        <div class="plot-caption">Spektra PM při buzení čtvercovým signálem. Spektrum tvoří zbytková nosná a pouze <strong>liché harmonické</strong> postranní složky (&plusmn;fm, &plusmn;3fm, &plusmn;5fm), jejichž amplitudy klesají úměrně s 1/n, což odpovídá spektru samotné čtvercové vlny.</div>
+        <img id="spec_pm" alt="PM Spektra" style="--w:860px">
+        <div class="plot-caption">Spektra PM při buzení čtvercovým signálem. Spektrum tvoří zbytková nosná a pouze <strong>liché harmonické</strong> postranní složky (±fm, ±3fm, ±5fm), jejichž amplitudy klesají úměrně s \(1/n\), což odpovídá spektru samotné čtvercové vlny.</div>
     </div>
 
     <h3>3.2 Frekvenční modulace (FM)</h3>
-    <p>Odchylka okamžité frekvence je přímo úměrná <span class="math"><i>m(t)</i></span>, takže okamžitá fáze je matematickým <strong>integrálem</strong> modulačního signálu!. <span class="math">&theta;(t) = <i>D<sub>f</sub></i> &int; <i>m(&tau;)</i> d&tau;</span>.</p>
+    <p>Odchylka okamžité frekvence je přímo úměrná \(m(t)\), takže okamžitá fáze je matematickým <strong>integrálem</strong> modulačního signálu!. \(\theta(t) = D_f \int m(\tau) d\tau\).</p>
     
     <div class="flow">
-        <div class="fbox">m(t) &rarr; Integrátor</div>
+        <div class="fbox">\(m(t)\) &rarr; Integrátor</div>
         <span>&rarr;</span>
         <div class="fbox">Fázový modulátor</div>
         <span>&rarr;</span>
         <div class="fbox"><strong>= FM signál</strong></div>
     </div>
-    <p style="text-align: center; color: #4a5568;"><em>(Schéma generování FM signálu, pokud máme k dispozici pouze fázový modulátor)</em></p>
+    <p style="text-align:center"><em>(Schéma generování FM signálu, pokud máme k dispozici pouze fázový modulátor)</em></p>
 
     <div class="plot-container">
-        <img id="time_fm" alt="FM Časový průběh" />
+        <img id="time_fm" alt="FM Časový průběh" style="--w:860px">
         <div class="plot-caption">Časový průběh FM. Nosná je <strong>nejhustší</strong> (nejvyšší okamžitá frekvence) v maximu informačního signálu.</div>
     </div>
     <div class="plot-container">
-        <img id="spec_fm" alt="FM Spektra" />
+        <img id="spec_fm" alt="FM Spektra" style="--w:860px">
         <div class="plot-caption">Spektra FM. Protože integrál z kosinusu je sinus, fázové spektrum je asymetrické (rozdíl oproti PM).</div>
     </div>
 
     <!-- SEKCE 4 - CO ŘÍCT U STÁTNIC -->
-    <h2>4. Co určitě umět říct u státnic</h2>
+    <h2 class="exam">4. Co určitě umět říct u státnic</h2>
     <div class="note">
         <ul class="checklist">
-            <li><span class="highlight">Osa X a Y ve frekvenční analýze:</span> Osa X je vždy frekvence <span class="math"><i>f</i></span> [Hz], u dvoustranných spekter má střed v nule. Spektrum je rozděleno na amplitudové <strong>|W<sub>m</sub>(f)|</strong>, fázové <strong>&Theta;<sub>m</sub>(f)</strong> a výkonové <strong>|P<sub>m</sub>(f)|</strong>. Výkonové spektrum je definováno kvadrátem amplitudového.</li>
+            <li><span class="highlight">Osa X a Y ve frekvenční analýze:</span> Osa X je vždy frekvence \(f\) [Hz], u dvoustranných spekter má střed v nule. Spektrum je rozděleno na amplitudové <strong>\(|W_m(f)|\)</strong>, fázové <strong>\(\Theta_m(f)\)</strong> a výkonové <strong>\(|P_m(f)|\)</strong>. Výkonové spektrum je definováno kvadrátem amplitudového.</li>
             <li><span class="highlight">Linearita modulací:</span> Amplitudové modulace (AM, DSB-SC, SSB, QM) jsou <strong>lineární</strong> – platí u nich princip superpozice, postranní pásma jsou pouhým obrazem informačního spektra. Úhlové modulace (FM, PM) jsou <strong>nelineární</strong> – superpozice neplatí a generují teoreticky nekonečně mnoho kombinačních pásem (popsatelných Besselovými funkcemi).</li>
             <li><span class="highlight">Rozdíl mezi AM a DSB-SC:</span> Obyčejná AM pořád vysílá tučnou nosnou vlnu, která neobsahuje data, čímž plýtvá energií, ale lze ji levně demodulovat diodovým detektorem obálky. U DSB-SC se nosná nevysílá, čímž vzniká 100% energetická efektivnost, ale k přijetí potřebujeme složitý <strong>multiplikativní detektor</strong> se synchronizací (Costasova smyčka).</li>
             <li><span class="highlight">Počet spektrálních čar AM:</span> Pokud moduluji prostou AM jedním harmonickým (sinusovým) signálem, ve spektru budou vždy přesně <strong>3 čáry</strong> (nosná, horní postranní, dolní postranní). Šířka pásma je dvojnásobkem modulační frekvence.</li>
@@ -306,14 +214,38 @@ DSB-SC, SSB-SC, QM, PM, FM). <br>
     <!-- SCRIPT PRO KRESLENÍ GRAFŮ (Ponechán původní, nezkrácený kód) -->
     <script>
         window.onload = function() {
+            // písma musí být načtená dřív, než se kreslí na plátno
+            Promise.all(['italic 12px KaTeX_Math', '12px KaTeX_Main', '12px Commissioner'].map(function(f) { return document.fonts.load(f); })).then(drawAll, drawAll);
+        };
+        function drawAll() {
+            // Zápis typu "-fc+3fm" nebo "|W_m(f)|" matematickým písmem s dolními indexy
+            function mathText(ctx, s, x, y, size, align) {
+                var parts = [], re = /([A-Za-zΘ])_?([cm])?|[^A-Za-zΘ]/g, m;
+                while ((m = re.exec(s))) {
+                    if (m[1]) { parts.push([m[1], m[1] === 'Θ' ? 'KaTeX_Main' : 'italic', 1, 0]); if (m[2]) parts.push([m[2], 'italic', 0.74, 0.22]); }
+                    else parts.push([m[0].replace('-', '−'), 'KaTeX_Main', 1, 0]);
+                }
+                function font(p) { ctx.font = (p[1] === 'italic' ? 'italic ' : '') + size * p[2] + 'px ' + (p[1] === 'italic' ? 'KaTeX_Math' : 'KaTeX_Main') + ', "Times New Roman", serif'; }
+                var total = 0;
+                parts.forEach(function(p) { font(p); total += p.w = ctx.measureText(p[0]).width; });
+                x -= align === 'center' ? total / 2 : align === 'right' ? total : 0;
+                ctx.textAlign = 'left';
+                parts.forEach(function(p) { font(p); ctx.fillText(p[0], x, y + p[3] * size); x += p.w; });
+                return x;
+            }
+            function axisText(ctx, name, unit, x, y) {
+                x = mathText(ctx, name, x, y, 13); ctx.font = '11px Commissioner, sans-serif'; ctx.fillText(' ' + unit, x, y);
+            }
             // Pomocné funkce
             function createBase64Plot(imgId, width, height, drawLogic) {
                 var img = document.getElementById(imgId);
                 if (img && img.dataset && img.dataset.preserve === "true") return;
                 var c = document.createElement('canvas');
-                c.width = width; c.height = height;
+                var k = 3, pad = 26;
+                c.width = (width + 2 * pad) * k; c.height = height * k;
                 var ctx = c.getContext('2d');
-                ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, width, height);
+                ctx.setTransform(k, 0, 0, k, pad * k, 0);
+                ctx.fillStyle = '#ffffff'; ctx.fillRect(-pad, 0, width + 2 * pad, height);
                 drawLogic(ctx, width, height);
                 if (img) img.src = c.toDataURL('image/png');
             }
@@ -322,22 +254,23 @@ DSB-SC, SSB-SC, QM, PM, FM). <br>
             function drawTimeAxes(ctx, w, h) {
                 var midY = h/2;
                 ctx.strokeStyle = '#cbd5e0'; ctx.lineWidth = 1;
-                ctx.beginPath(); ctx.moveTo(0, midY); ctx.lineTo(w, midY); ctx.stroke(); // X
+                ctx.beginPath(); ctx.moveTo(0, midY); ctx.lineTo(w + 16, midY); ctx.stroke(); // X
                 ctx.beginPath(); ctx.moveTo(30, 0); ctx.lineTo(30, h); ctx.stroke();     // Y
                 
                 // Šipky
-                ctx.beginPath(); ctx.moveTo(w, midY); ctx.lineTo(w-8, midY-4); ctx.lineTo(w-8, midY+4); ctx.fill();
+                ctx.fillStyle = '#4a5568';
+                ctx.beginPath(); ctx.moveTo(w+16, midY); ctx.lineTo(w+8, midY-4); ctx.lineTo(w+8, midY+4); ctx.fill();
                 ctx.beginPath(); ctx.moveTo(30, 0); ctx.lineTo(26, 8); ctx.lineTo(34, 8); ctx.fill();
 
-                ctx.fillStyle = '#4a5568'; ctx.font = "12px Arial";
-                ctx.fillText('t [s]', w - 30, midY + 15);
-                ctx.fillText('v(t)', 5, 12);
+                axisText(ctx, 't', '[s]', w - 8, midY + 18);
+                mathText(ctx, 'v(t)', 24, 13, 13, 'right');
             }
 
             // Vykreslí triádu spekter (Amplituda, Fáze, Výkon) do jednoho obrázku
             function drawSpectraTriad(ctx, w, h, freqsList, centerX, startX, hideLabels) {
                 var sX = startX !== undefined ? startX : 10; 
                 var h3 = h / 3; 
+                var xr = w > 400 ? 20 : 0, xl = startX === undefined ? 20 : 0; // prodloužení osy do okraje
                 var labels = ["|W_m(f)|", "Θ_m(f)", "|P_m(f)|"];
                 
                 for(var i=0; i<3; i++) {
@@ -347,22 +280,18 @@ DSB-SC, SSB-SC, QM, PM, FM). <br>
                     
                     ctx.strokeStyle = '#cbd5e0'; ctx.lineWidth = 1;
                     ctx.beginPath(); ctx.moveTo(centerX, yOffset + 5); ctx.lineTo(centerX, yOffset + h3 - 5); ctx.stroke();
-                    ctx.beginPath(); ctx.moveTo(sX, yZero); ctx.lineTo(w - 10, yZero); ctx.stroke();
+                    ctx.beginPath(); ctx.moveTo(sX - xl, yZero); ctx.lineTo(w - 10 + xr, yZero); ctx.stroke();
                     
                     ctx.fillStyle = '#4a5568';
-                    ctx.beginPath(); ctx.moveTo(w-10, yZero); ctx.lineTo(w-18, yZero-4); ctx.lineTo(w-18, yZero+4); ctx.fill();
+                    ctx.beginPath(); ctx.moveTo(w-10+xr, yZero); ctx.lineTo(w-18+xr, yZero-4); ctx.lineTo(w-18+xr, yZero+4); ctx.fill();
                     ctx.beginPath(); ctx.moveTo(centerX, yOffset+5); ctx.lineTo(centerX-4, yOffset+13); ctx.lineTo(centerX+4, yOffset+13); ctx.fill();
 
                     if (!hideLabels) {
-                        ctx.font = "bold 12px Arial";
-                        ctx.textAlign = "left";
-                        ctx.fillText(labels[i], 2, yOffset + 20);
+                        mathText(ctx, labels[i], 2 - xl, yOffset + 17, 14);
                     }
                     
-                    ctx.font = "11px Arial";
-                    ctx.textAlign = "left";
-                    ctx.fillText('f [Hz]', w - 40, yZero - 8);
-                    if(i !== 1) ctx.fillText('0', centerX - 12, yZero + 12);
+                    axisText(ctx, 'f', '[Hz]', w - (xr ? 6 : 34), yZero - 8);
+                    if(i !== 1) mathText(ctx, '0', centerX - 4, yZero + 12, 12, 'right');
 
                     freqsList.forEach(function(f) {
                         var val = 0;
@@ -382,10 +311,9 @@ DSB-SC, SSB-SC, QM, PM, FM). <br>
 
                         if (i === 0 && f.label) {
                             ctx.fillStyle = '#2d3748';
-                            ctx.font = "11px Arial";
-                            ctx.textAlign = "center"; 
-                            ctx.fillText(f.label, f.x, yZero + 15);
-                            ctx.textAlign = "left"; 
+                            // popisky těsně u nulové frekvence uhnou od osy
+                            var near = Math.abs(f.x - centerX) < 25;
+                            mathText(ctx, f.label, near ? f.x + (f.x < centerX ? 5 : -5) : f.x, yZero + 15, freqsList.length > 8 ? 10.5 : 12, near ? (f.x < centerX ? 'right' : 'left') : 'center');
                         }
                     });
                 }
@@ -502,7 +430,7 @@ DSB-SC, SSB-SC, QM, PM, FM). <br>
                     {x: f0_L + fc_s - fm_s, a: 0.8, p: -1.57, label: '+fc-fm'}
                 ];
                 drawSpectraTriad(ctx, w/2, h, data_L, f0_L, 10, false);
-                ctx.fillStyle = '#2d3748'; ctx.font="bold 12px Arial"; 
+                ctx.fillStyle = '#2d3748'; ctx.font="600 12px Commissioner, sans-serif"; 
                 ctx.fillText('LSSB', 60, 20); 
 
                 var data_U = [
@@ -510,7 +438,7 @@ DSB-SC, SSB-SC, QM, PM, FM). <br>
                     {x: f0_U + fc_s + fm_s, a: 0.8, p: 1.57, label: '+fc+fm'}
                 ];
                 drawSpectraTriad(ctx, w, h, data_U, f0_U, w/2 + 10, true);
-                ctx.fillText('USSB', w/2 + 60, 20); 
+                ctx.fillStyle = '#2d3748'; ctx.font="600 12px Commissioner, sans-serif"; ctx.fillText('USSB', w/2 + 60, 20); 
             });
 
             createBase64Plot('spec_qm', W_SPEC, H_SPEC, function(ctx, w, h) {
@@ -564,7 +492,7 @@ DSB-SC, SSB-SC, QM, PM, FM). <br>
             });
         };
     </script>
-    <script defer src="../shared/navbar-inject.js"></script>
+    <script defer src="../shared/site.js"></script>
 </div>
 
 </body>

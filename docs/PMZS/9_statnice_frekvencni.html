@@ -1,239 +1,22 @@
 <!DOCTYPE html>
-<html lang="cs">
+<html lang="cs" data-subject="pmzs">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Otázka 9 – Frekvenční a oktávová analýza signálu</title>
-<style>
-:root {
-  --bg: #f6f1e8;
-  --bg-alt: #ebe3d4;
-  --surface: rgba(255, 252, 246, 0.92);
-  --surface-strong: #fffdf8;
-  --text: #1f241f;
-  --muted: #5f665c;
-  --line: rgba(31, 36, 31, 0.12);
-  --brand: #25533b;
-  --brand-strong: #173627;
-  --accent: #c26d2c;
-  --shadow: 0 18px 55px rgba(39, 52, 43, 0.12);
-}
-* { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; }
-body { font-family: 'Georgia', serif; font-size: 15px; line-height: 1.75; color: #1a1a1a; background:
-    radial-gradient(circle at top left, rgba(194, 109, 44, 0.16), transparent 34%),
-    radial-gradient(circle at right 20%, rgba(37, 83, 59, 0.12), transparent 28%),
-    linear-gradient(180deg, var(--bg), var(--bg-alt));
-  min-height: 100vh; }
-a { color: inherit; }
-.topbar {
-  position: sticky;
-  top: 0;
-  z-index: 30;
-  backdrop-filter: blur(12px);
-  background: rgba(246, 241, 232, 0.82);
-  border-bottom: 1px solid rgba(26, 74, 138, 0.12);
-}
-.topbar-inner {
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 12px 18px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-.brand {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  text-decoration: none;
-  color: var(--brand-strong);
-}
-.brand strong { font-size: 16px; }
-.brand span { font-size: 12px; color: #666; }
-.nav-toggle {
-  display: none;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: #fff;
-  color: var(--brand-strong);
-  cursor: pointer;
-}
-.nav-toggle span,
-.nav-toggle span::before,
-.nav-toggle span::after {
-  display: block;
-  width: 18px;
-  height: 2px;
-  background: currentColor;
-  border-radius: 999px;
-  position: relative;
-  transition: transform 0.25s ease, opacity 0.25s ease;
-}
-.nav-toggle span::before,
-.nav-toggle span::after { content: ""; position: absolute; left: 0; }
-.nav-toggle span::before { top: -6px; }
-.nav-toggle span::after { top: 6px; }
-.nav-links { display: flex; align-items: center; gap: 10px; }
-.nav-item { position: relative; display: flex; align-items: center; }
-.nav-links a, .nav-item > a {
-  text-decoration: none;
-  font-family: Arial, Helvetica, sans-serif;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--brand-strong);
-  padding: 10px 14px;
-  border-radius: 999px;
-  transition: background 0.2s ease, color 0.2s ease;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.nav-links a:hover, .nav-item > a:hover { background: rgba(37, 83, 59, 0.08); color: var(--brand); }
-.nav-dropdown { position: absolute; top: 100%; left: 0; background: rgba(255, 252, 246, 0.92); min-width: 220px; border-radius: 12px; border: 1px solid rgba(31, 36, 31, 0.12); box-shadow: 0 8px 24px rgba(0,0,0,0.12); display: none; flex-direction: column; gap: 0; z-index: 999; }
-.nav-item:hover .nav-dropdown { display: flex; }
-.nav-item.is-open .nav-dropdown { display: flex; }
-.nav-dropdown a { padding: 10px 14px; border-radius: 0; background: transparent; margin: 0; font-size: 13px; border-bottom: 1px solid rgba(31, 36, 31, 0.12); }
-.nav-dropdown a:last-child { border-bottom: none; }
-.nav-dropdown a:hover { background: rgba(26, 74, 138, 0.08); }
-.nav-item > a .nav-chevron { font-size: 10px; transition: transform 0.2s ease; }
-.nav-links a.nav-disabled { color: #999; opacity: 0.7; pointer-events: none; }
-@media (min-width: 761px) {
-  .nav-item > a .nav-chevron { display: none; }
-}
-@media (max-width: 760px) {
-  .topbar-inner { padding: 12px 14px; }
-  .nav-toggle { display: inline-flex; }
-  .nav-links { display: none; width: 100%; flex-direction: column; align-items: stretch; padding: 12px 0 4px; }
-  .topbar.is-open .nav-links { display: flex; }
-  .nav-links a, .nav-item > a { width: 100%; justify-content: space-between; }
-  .nav-item { width: 100%; flex-direction: column; align-items: stretch; }
-  .nav-item > a { border-radius: 14px; }
-  .nav-dropdown { position: static; border: none; box-shadow: none; background: rgba(26, 74, 138, 0.04); display: none; margin-top: 0; }
-  .nav-dropdown a { border-radius: 0; }
-  .nav-item.is-open .nav-dropdown { display: flex; }
-}
-.page { max-width: 900px; margin: 0 auto; padding: 40px 48px; background: #fff; box-shadow: 0 2px 24px rgba(0,0,0,0.08); }
-h1 { font-size: 26px; font-weight: 700; color: #1a1a1a; border-bottom: 3px solid #1a4a8a; padding-bottom: 12px; margin-bottom: 6px; }
-.subtitle { font-size: 13px; color: #666; margin-bottom: 36px; font-style: italic; }
-h2 { font-size: 19px; font-weight: 700; color: var(--brand-strong); margin: 36px 0 10px; padding-left: 12px; border-left: 4px solid #1a4a8a; }
-h3 { font-size: 15px; font-weight: 700; color: #2a2a2a; margin: 20px 0 8px; }
-p { margin: 8px 0 10px; text-align: justify; }
-.def { background: #eef4ff; border-left: 4px solid #1a4a8a; padding: 10px 16px; margin: 12px 0; font-style: italic; border-radius: 0 6px 6px 0; color: #1a3a6a; }
-.note { background: #fffbea; border-left: 4px solid #c8960c; padding: 10px 16px; margin: 12px 0; border-radius: 0 6px 6px 0; font-size: 14px; }
-.danger { background: #fff0f0; border-left: 4px solid #8a1a1a; padding: 10px 16px; margin: 12px 0; border-radius: 0 6px 6px 0; font-size: 14px; }
-.ok { background: #f1fff6; border-left: 4px solid #168a4a; padding: 10px 16px; margin: 12px 0; border-radius: 0 6px 6px 0; font-size: 14px; }
-.formula { background: #f8f0ff; border-left: 4px solid #6a1a8a; padding: 12px 20px; margin: 12px 0; border-radius: 0 6px 6px 0; font-size: 15px; color: #3a1a5a; }
-ul, ol { margin: 8px 0 10px 24px; }
-li { margin-bottom: 5px; }
-table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 14px; }
-th { background: #1a4a8a; color: #fff; padding: 8px 12px; text-align: left; }
-td { padding: 7px 12px; border-bottom: 1px solid #e0e0e0; vertical-align: top; }
-tr:nth-child(even) td { background: #f5f8ff; }
-.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 14px 0; }
-.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin: 14px 0; }
-.card { background: #f5f8ff; border: 1px solid #c8d8f0; border-radius: 8px; padding: 12px 14px; }
-.card h4 { font-size: 13px; color: var(--brand-strong); margin-bottom: 6px; font-weight: 700; }
-.card p { font-size: 13px; margin: 0; text-align: left; }
-.toc { background: #f0f4fa; border: 1px solid #c0cfea; border-radius: 8px; padding: 16px 20px; margin-bottom: 28px; }
-.toc h3 { color: var(--brand-strong); margin-bottom: 10px; font-size: 14px; }
-.toc ol { font-size: 13px; }
-.toc li { margin-bottom: 3px; }
-.toc a { color: var(--brand-strong); text-decoration: none; }
-.toc a:hover { text-decoration: underline; }
-code { background: #f0f4ff; padding: 1px 5px; border-radius: 3px; font-family: 'Courier New', monospace; font-size: 13px; color: var(--brand-strong); }
-.flow { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 14px 0; justify-content: center; }
-.fbox { background: #f0f4ff; border: 1.5px solid #1a4a8a; border-radius: 6px; padding: 7px 14px; font-size: 13px; font-weight: 600; color: var(--brand-strong); }
-.farr { font-size: 20px; color: #888; }
-.diagram-wrap { text-align: center; margin: 18px 0; }
-.diagram-wrap svg { max-width: 100%; height: auto; }
-.diagram-label { font-size: 12px; color: #555; margin-top: 6px; font-style: italic; text-align: center; }
-hr.sec { border: none; border-top: 2px solid #e8eef8; margin: 36px 0; }
-.small { font-size: 13px; color: #444; }
-@media print { body{background:#fff;} .page{box-shadow:none;padding:24px 36px;} }
-.podcast-wrap { position: fixed; left: calc(50% + 472px); top: 50%; transform: translateY(-50%); z-index: 80; width: 58px; height: 520px; margin: 0; display: flex; align-items: center; justify-content: center; background: rgba(255,253,248,0.96); border: 1px solid rgba(31,36,31,0.16); border-radius: 999px; box-shadow: 0 12px 34px rgba(0,0,0,0.18); }
-.podcast-label { display: none; }
-.podcast-toggle { display: none; }
-.podcast-player { width: 480px; height: 38px; transform: rotate(90deg); transform-origin: center; flex: 0 0 auto; }
-@media (max-width: 1120px) { .podcast-wrap { left: auto; right: 8px; } }
-@media (max-width: 760px) { .podcast-toggle { position: fixed; right: 14px; bottom: 14px; z-index: 82; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border: 0; border-radius: 999px; background: #1a4a8a; color: #fff; font-family: Arial, sans-serif; font-size: 13px; font-weight: 800; box-shadow: 0 10px 28px rgba(0,0,0,0.22); cursor: pointer; } .podcast-wrap { display: none; left: 12px; right: 12px; bottom: 72px; top: auto; transform: none; width: auto; height: auto; min-height: 54px; border-radius: 14px; padding: 8px 10px; } .podcast-wrap.is-open { display: flex; } .podcast-label { display: none; } .podcast-player { width: 100%; max-width: 520px; transform: none; } }
-</style>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
-  onload="renderMathInElement(document.body, {
-    delimiters: [
-      {left: '\\[', right: '\\]', display: true},
-      {left: '\\(', right: '\\)', display: false}
-    ]
-  });"></script>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../shared/katex/katex.min.css">
+<link rel="stylesheet" href="../shared/site.css">
+<script defer src="../shared/katex/katex.min.js"></script>
+<script defer src="../shared/katex/auto-render.min.js"></script>
 </head>
 <body>
 <header class="topbar" id="topbar">
   <div class="topbar-inner">
-    <a class="brand" href="../index.html">
+    <a class="brand" href="../index.html" aria-label="Hlavní stránka">
       <strong>Státnicové otázky</strong>
-      <span>Řídicí a informační systémy</span>
+      <span>README a přehled vypracovaných HTML otázek</span>
     </a>
-    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Otevřít menu" id="navToggle">
-      <span aria-hidden="true"></span>
-    </button>
-    <nav class="nav-links" id="site-nav">
-      <a href="../index.html">Main</a>
-      <a href="#s1">Obsah</a>
-
-      <div class="nav-item" id="nav-rs">
-        <a href="../index.html#rs">RS (1–7) <span class="nav-chevron">▼</span></a>
-        <div class="nav-dropdown">
-          <a href="../RS/1_RS_synteza_spojitech_regulacnich_obvodu.html">1. Syntéza spojitých regulačních...</a>
-          <a href="../RS/2_RS_prakticke_aspekty_pid_regulatoru.html">2. Praktické aspekty PID...</a>
-          <a href="../RS/3_RS_stavova_regulace.html">3. Stavová regulace</a>
-          <a href="../RS/4_RS_rozvetvene_a_vicerozmerne_regulacni_obvody.html">4. Rozvětvené a vícerozměrné...</a>
-          <a href="../RS/5_RS_synteza_nelinearnich_r_o.html">5. Syntéza nelineárních...</a>
-          <a href="../RS/6_RS_staticka_optimalizace.html">6. Statická optimalizace</a>
-          <a href="../RS/7_RS_dynamicka_optimalizace.html">7. Dynamická optimalizace</a>
-        </div>
-      </div>
-
-      <div class="nav-item" id="nav-pmzs">
-        <a href="../index.html#pmzs">PMZS (8–14) <span class="nav-chevron">▼</span></a>
-        <div class="nav-dropdown">
-          <a href="8_statnice_okenni_funkce.html">8. Váhové okenní funkce</a>
-          <a href="9_statnice_frekvencni.html">9. Analýzy diskrétního signálu</a>
-          <a href="10_frekvencni_spektra_modulace.html">10. Frekvenční spektra...</a>
-          <a href="11_Amplitudové analogové modulace, úhlové analogové modulace.html">11. Amplitudové modulace...</a>
-          <a href="12_Systémy pro zpracování signálu.html">12. Systémy pro zpracování...</a>
-          <a href="13_prevody_PCM_PAM_PWM_PPM_PNM.html">13. Převod analogové...</a>
-          <a href="14_Digitální modulace signálu.html">14. Digitální modulace</a>
-        </div>
-      </div>
-
-      <div class="nav-item" id="nav-ms">
-        <a href="../index.html#ms">MS (15–20) <span class="nav-chevron">▼</span></a>
-        <div class="nav-dropdown">
-          <a href="../MS/15_Obecné vlastnosti měřicího informačního systému.html">15. Vlastnosti měřicího systému</a>
-          <a href="../MS/16_priciny_vzniku_chyb_v_mericich_informacnich_systemech.html">16. Příčiny chyb...</a>
-          <a href="#" class="nav-disabled">17. Statistické parametry...</a>
-          <a href="#" class="nav-disabled">18. Statické a dynamické...</a>
-          <a href="../MS/19_Přehled základních typů drátových a bezdrátový.html">19. Drátové a bezdrátové sběrnice</a>
-          <a href="../MS/20_EMC.html">20. EMC a kvalita signálu</a>
-        </div>
-      </div>
-
-      <div class="nav-item" id="nav-paisr">
-        <a href="../index.html#paisr">PaISR <span class="nav-chevron">▼</span></a>
-        <div class="nav-dropdown">
-          <a href="../PaISR/statnice_freertos.html">FreeRTOS</a>
-          <a href="../PaISR/SW_Engineering.html">SWI</a>
-          <a href="../PaISR/mobilni_platformy_statnice.html">Android</a>
-        </div>
-      </div>
-    </nav>
   </div>
 </header>
 <div class="page">
@@ -242,7 +25,7 @@ hr.sec { border: none; border-top: 2px solid #e8eef8; margin: 36px 0; }
 <p class="subtitle">Frekvenční analýza diskrétního signálu · Oktávová analýza signálu<br>
 NMgr. Řídicí a informační systémy 2026 · Podklady: PMZS – Frekvenční analýza zvukového signálu</p>
 
-<button class="podcast-toggle" type="button" aria-label="Podcast" onclick="var p=this.nextElementSibling;if(p){p.classList.toggle('is-open');this.textContent=p.classList.contains('is-open')?'X':'▶';}">▶</button><div class="podcast-wrap"><span class="podcast-label">Podcast</span><audio class="podcast-player" controls preload="none" src="../podcast/9_Anal%C3%BDzy_diskr%C3%A9tn%C3%ADho_sign%C3%A1lu_.m4a">Váš prohlížeč nepodporuje audio přehrávač.</audio></div>
+<div class="podcast"><span class="podcast-label">Podcast</span><audio controls preload="none" src="../podcast/9_Anal%C3%BDzy_diskr%C3%A9tn%C3%ADho_sign%C3%A1lu_.m4a">Váš prohlížeč nepodporuje audio přehrávač.</audio></div>
 
 <div class="toc">
   <h3>Obsah</h3>
@@ -358,7 +141,7 @@ NMgr. Řídicí a informační systémy 2026 · Podklady: PMZS – Frekvenční 
 <table>
   <tr><th>Veličina</th><th>Vzorec</th><th>Fyzikální smysl</th></tr>
   <tr><td>Frekvenční rozlišení</td><td>\(\Delta f = f_s / N = 1/T\)</td><td>vzdálenost sousedních frekvenčních čar</td></tr>
-  <tr><td>Frekvence k-té čáry</td><td>\(f_k = k \cdot \Delta f = k \cdot f_s / N\)</td><td>frekvence odpovídající indexu \(k\)</td></tr>
+  <tr><td>Frekvence \(k\)-té čáry</td><td>\(f_k = k \cdot \Delta f = k \cdot f_s / N\)</td><td>frekvence odpovídající indexu \(k\)</td></tr>
   <tr><td>Nyquistova frekvence</td><td>\(f_{Ny} = f_s / 2\)</td><td>nejvyšší smysluplná frekvence</td></tr>
   <tr><td>Celkový čas záznamu</td><td>\(T = N \cdot T_s\)</td><td>délka analyzovaného úseku</td></tr>
   <tr><td>Maximální frekvence dle skript</td><td>\(f_{MAX} = N / (2{,}56 \cdot T)\)</td><td>po antialiasingovém filtru 80 dB</td></tr>
@@ -377,31 +160,31 @@ NMgr. Řídicí a informační systémy 2026 · Podklady: PMZS – Frekvenční 
 </ol>
 
 <div class="diagram-wrap">
-<svg viewBox="0 0 760 220" xmlns="http://www.w3.org/2000/svg" font-family="Georgia, serif">
+<svg viewBox="0 0 760 220" xmlns="http://www.w3.org/2000/svg" font-family="Georgia, serif" style="--w:860px">
   <rect x="5" y="5" width="750" height="208" rx="8" fill="#fafafe" stroke="#c8d8f0" stroke-width="1.2"/>
-  <text x="380" y="26" text-anchor="middle" font-size="13" font-weight="700" fill="#1a4a8a">Frekvenční rozlišení: vliv délky záznamu N</text>
+  <text x="380" y="26" text-anchor="middle" font-size="13" font-weight="700" fill="#1a4a8a">Frekvenční rozlišení: vliv délky záznamu <tspan class="mi">N</tspan></text>
   <!-- Left panel: short record -->
   <rect x="20" y="40" width="340" height="155" rx="5" fill="#fff8f8" stroke="#e0c0c0"/>
-  <text x="190" y="58" text-anchor="middle" font-size="11" font-weight="700" fill="#8a1a1a">Krátký záznam: N = 256, T = 0,5 s → Δf = 2 Hz</text>
+  <text x="190" y="58" text-anchor="middle" font-size="11" font-weight="700" fill="#8a1a1a">Krátký záznam: <tspan class="mi">N</tspan><tspan class="mr"> = 256</tspan>, <tspan class="mi">T</tspan><tspan class="mr"> = 0,5 s → ∆</tspan><tspan class="mi">f</tspan><tspan class="mr"> = 2 Hz</tspan></text>
   <line x1="40" y1="165" x2="345" y2="165" stroke="#888" stroke-width="0.9"/>
   <line x1="40" y1="75" x2="40" y2="170" stroke="#888" stroke-width="0.9"/>
   <!-- Wide bars - poor resolution -->
   <rect x="120" y="100" width="28" height="65" fill="#c04040" opacity="0.7"/>
   <rect x="148" y="120" width="28" height="45" fill="#c04040" opacity="0.5"/>
   <rect x="176" y="138" width="28" height="27" fill="#c04040" opacity="0.4"/>
-  <text x="190" y="184" text-anchor="middle" font-size="10" fill="#8a1a1a">Δf velké — složky se prolínají</text>
+  <text x="190" y="184" text-anchor="middle" font-size="10" fill="#8a1a1a"><tspan class="mr">∆</tspan><tspan class="mi">f</tspan> velké — složky se prolínají</text>
   <!-- Right panel: long record -->
   <rect x="380" y="40" width="360" height="155" rx="5" fill="#f8fff8" stroke="#c0e0c0"/>
-  <text x="560" y="58" text-anchor="middle" font-size="11" font-weight="700" fill="#0a6040">Dlouhý záznam: N = 4096, T = 8 s → Δf = 0,125 Hz</text>
+  <text x="560" y="58" text-anchor="middle" font-size="11" font-weight="700" fill="#0a6040">Dlouhý záznam: <tspan class="mi">N</tspan><tspan class="mr"> = 4096</tspan>, <tspan class="mi">T</tspan><tspan class="mr"> = 8 s → ∆</tspan><tspan class="mi">f</tspan><tspan class="mr"> = 0,125 Hz</tspan></text>
   <line x1="400" y1="165" x2="725" y2="165" stroke="#888" stroke-width="0.9"/>
   <line x1="400" y1="75" x2="400" y2="170" stroke="#888" stroke-width="0.9"/>
   <!-- Narrow spikes - good resolution -->
   <line x1="500" y1="165" x2="500" y2="95"/><circle cx="500" cy="95" r="4" fill="none" stroke="#0a6040" stroke-width="1.5"/>
   <line x1="512" y1="165" x2="512" y2="125"/><circle cx="512" cy="125" r="4" fill="none" stroke="#0a6040" stroke-width="1.5"/>
   <line x1="524" y1="165" x2="524" y2="148"/><circle cx="524" cy="148" r="4" fill="none" stroke="#0a6040" stroke-width="1.5"/>
-  <text x="560" y="184" text-anchor="middle" font-size="10" fill="#0a6040">Δf malé — složky jasně odděleny</text>
+  <text x="560" y="184" text-anchor="middle" font-size="10" fill="#0a6040"><tspan class="mr">∆</tspan><tspan class="mi">f</tspan> malé — složky jasně odděleny</text>
 </svg>
-<p class="diagram-label">Se stejnou vzorkovací frekvencí: čím více vzorků N (delší záznam), tím menší Δf a tím lépe oddělené frekvenční složky.</p>
+<p class="diagram-label">Se stejnou vzorkovací frekvencí: čím více vzorků \(N\) (delší záznam), tím menší \(\Delta f\) a tím lépe oddělené frekvenční složky.</p>
 </div>
 
 <hr class="sec">
@@ -420,7 +203,7 @@ NMgr. Řídicí a informační systémy 2026 · Podklady: PMZS – Frekvenční 
   <tr>
     <td><strong>Fázové</strong> \(\angle W_k\)</td>
     <td>\(\angle W_k = \operatorname{atan2}\!\left(\operatorname{Im}\{W_k\},\; \operatorname{Re}\{W_k\}\right)\)</td>
-    <td>Lichá funkce. <code>atan2</code> správně určí kvadrant (na rozdíl od prostého arctg). Fáze reálné složky jsou ±π nebo 0.</td>
+    <td>Lichá funkce. <code>atan2</code> správně určí kvadrant (na rozdíl od prostého arctg). Fáze reálné složky jsou \(\pm\pi\) nebo \(0\).</td>
   </tr>
   <tr>
     <td><strong>Výkonové</strong> \(|W_k|^2\)</td>
@@ -433,7 +216,7 @@ NMgr. Řídicí a informační systémy 2026 · Podklady: PMZS – Frekvenční 
 <p>V praxi se spektrum často vykresluje v decibelech — logaritmická osa lépe zobrazí velký rozsah hodnot:</p>
 <div class="formula">\[ L_k = 20\log_{10}\!\left(\frac{|W_k|}{|W_{\text{ref}}|}\right) \quad [\text{dB}] \]</div>
 
-<div class="note"><strong>Oboustranné vs. jednostranné:</strong> DFT přirozeně vrací oboustranné spektrum (k = −N/2 až N/2). Pro reálný signál je spektrum symetrické (sudá funkce). V praxi zobrazujeme pouze jednostranné spektrum (k = 0 až N/2), ale amplitudy složek na \(k \neq 0\) musíme zdvojit, protože energie byla rozdělena na obě strany.</div>
+<div class="note"><strong>Oboustranné vs. jednostranné:</strong> DFT přirozeně vrací oboustranné spektrum (\(k = -N/2\) až \(N/2\)). Pro reálný signál je spektrum symetrické (sudá funkce). V praxi zobrazujeme pouze jednostranné spektrum (\(k = 0\) až \(N/2\)), ale amplitudy složek na \(k \neq 0\) musíme zdvojit, protože energie byla rozdělena na obě strany.</div>
 
 <hr class="sec">
 <!-- ================================================================ -->
@@ -444,12 +227,12 @@ NMgr. Řídicí a informační systémy 2026 · Podklady: PMZS – Frekvenční 
 <p>FFT předpokládá, že signál je stacionární po celou dobu záznamu. U nestacionárních signálů — jako je řeč, hudba, přechodný jev nebo rozbíhající se stroj — se frekvenční obsah mění v čase. Spektrogram tento vývoj zachytí tím, že FFT spouští opakovaně na klouzavých oknech signálu.</p>
 
 <div class="diagram-wrap">
-<svg viewBox="0 0 760 240" xmlns="http://www.w3.org/2000/svg" font-family="Georgia, serif">
-  <rect x="5" y="5" width="750" height="228" rx="8" fill="#fafafe" stroke="#c8d8f0" stroke-width="1.2"/>
+<svg viewBox="0 0 760 248" xmlns="http://www.w3.org/2000/svg" font-family="Georgia, serif" style="--w:860px">
+  <rect x="5" y="5" width="750" height="238" rx="8" fill="#fafafe" stroke="#c8d8f0" stroke-width="1.2"/>
   <text x="380" y="26" text-anchor="middle" font-size="13" font-weight="700" fill="#1a4a8a">Princip výpočtu spektrogramu</text>
 
   <!-- Time signal at top -->
-  <text x="30" y="52" font-size="11" fill="#444">w[n]</text>
+  <text x="30" y="52" font-size="11" fill="#444"><tspan class="mi">w</tspan><tspan class="mr">[</tspan><tspan class="mi">n</tspan><tspan class="mr">]</tspan></text>
   <polyline points="60,65 90,50 120,68 150,45 180,72 210,55 240,40 270,62 300,48 330,72 360,58 390,42 420,66 450,50 480,38 510,60 540,78 570,65 580,70"
     fill="none" stroke="#1a4a8a" stroke-width="1.8"/>
   <line x1="60" y1="75" x2="590" y2="75" stroke="#bbb" stroke-width="0.7"/>
@@ -461,15 +244,15 @@ NMgr. Řídicí a informační systémy 2026 · Podklady: PMZS – Frekvenční 
   <rect x="210" y="40" width="90" height="36" fill="rgba(26,74,138,0.10)" stroke="#1a4a8a" stroke-width="1.2" stroke-dasharray="4,2"/>
 
   <text x="104" y="98" text-anchor="middle" font-size="10" fill="#c04040">okno 1</text>
-  <text x="154" y="98" text-anchor="middle" font-size="10" fill="#c8960c">okno 2</text>
+  <text x="154" y="98" text-anchor="middle" font-size="10" fill="#8a6400">okno 2</text>
   <text x="204" y="98" text-anchor="middle" font-size="10" fill="#0a7040">okno 3</text>
   <text x="254" y="98" text-anchor="middle" font-size="10" fill="#1a4a8a">okno 4</text>
 
   <!-- Arrow -->
-  <text x="380" y="120" text-anchor="middle" font-size="22" fill="#aaa">↓ FFT pro každé okno</text>
+  <text x="380" y="120" text-anchor="middle" font-size="22" fill="#888">↓ FFT pro každé okno</text>
 
   <!-- Spectrogram representation -->
-  <text x="30" y="155" font-size="11" fill="#444">f [Hz]</text>
+  <text x="30" y="155" font-size="11" fill="#444"><tspan class="mi">f</tspan> [Hz]</text>
   <rect x="60" y="140" width="520" height="80" rx="4" fill="#f0f4fa" stroke="#c8d8f0"/>
   <!-- Colored cells representing spectrogram -->
   <g>
@@ -507,9 +290,9 @@ NMgr. Řídicí a informační systémy 2026 · Podklady: PMZS – Frekvenční 
     <rect x="476" y="180" width="52" height="20" fill="#c8d8f0"/>
     <rect x="528" y="180" width="52" height="20" fill="#b0cdf2"/>
   </g>
-  <text x="595" y="152" font-size="10" fill="#888">vysoká</text>
-  <text x="595" y="172" font-size="10" fill="#888">střední</text>
-  <text x="595" y="192" font-size="10" fill="#888">nízká</text>
+  <text x="595" y="152" font-size="10" fill="#666">vysoká</text>
+  <text x="595" y="172" font-size="10" fill="#666">střední</text>
+  <text x="595" y="192" font-size="10" fill="#666">nízká</text>
   <text x="380" y="230" text-anchor="middle" font-size="11" fill="#555">→ čas →</text>
   <!-- Color legend -->
   <rect x="60" y="225" width="12" height="8" fill="#1440b8"/>
@@ -546,7 +329,7 @@ NMgr. Řídicí a informační systémy 2026 · Podklady: PMZS – Frekvenční 
 <div class="formula">\[ f_1 = \frac{f_m}{\sqrt{2}}, \qquad f_2 = f_m \cdot \sqrt{2} \]</div>
 
 <div class="diagram-wrap">
-<svg viewBox="0 0 760 230" xmlns="http://www.w3.org/2000/svg" font-family="Georgia, serif">
+<svg viewBox="0 0 760 230" xmlns="http://www.w3.org/2000/svg" font-family="Georgia, serif" style="--w:860px">
   <rect x="5" y="5" width="750" height="218" rx="8" fill="#fafafe" stroke="#c8d8f0" stroke-width="1.2"/>
   <text x="380" y="26" text-anchor="middle" font-size="13" font-weight="700" fill="#1a4a8a">Oktávová pásma — logaritmická osa frekvencí</text>
 
@@ -583,8 +366,8 @@ NMgr. Řídicí a informační systémy 2026 · Podklady: PMZS – Frekvenční 
   <text x="380" y="210" text-anchor="middle" font-size="11" fill="#555">Na logaritmické ose jsou pásma stejně široká — odpovídají vnímání lidského ucha</text>
 
   <!-- fm label for 1kHz band -->
-  <text x="480" y="44" text-anchor="middle" font-size="11" font-weight="700" fill="#1a4a8a">f_m = 1000 Hz</text>
-  <text x="480" y="57" text-anchor="middle" font-size="10" fill="#1a4a8a">(referenční pásmo)</text>
+  <text x="480" y="44" text-anchor="middle" font-size="11" font-weight="700" fill="#1a4a8a"><tspan class="mi">f</tspan><tspan class="mi" dy="2.6" font-size="8.6">m</tspan><tspan class="mr" dy="-2.6"> = 1000 Hz</tspan></text>
+  <text x="480" y="68" text-anchor="middle" font-size="10" fill="#ffffff" font-weight="600"><tspan x="480">(referenční</tspan> <tspan x="480" dy="1.2em">pásmo)</tspan></text>
 </svg>
 <p class="diagram-label">Oktávová pásma mají na lineární ose frekvencí různou šířku v Hz, ale na logaritmické ose jsou stejně velká. Pásmo 2000–4000 Hz má lineárně 2000 Hz šířky, ale pásmo 31,5–63 Hz jen 31,5 Hz — oboje je jedna oktáva.</p>
 </div>
@@ -661,7 +444,7 @@ NMgr. Řídicí a informační systémy 2026 · Podklady: PMZS – Frekvenční 
 </ol>
 
 <div class="diagram-wrap">
-<svg viewBox="0 0 760 240" xmlns="http://www.w3.org/2000/svg" font-family="Georgia, serif">
+<svg viewBox="0 0 760 240" xmlns="http://www.w3.org/2000/svg" font-family="Georgia, serif" style="--w:860px">
   <rect x="5" y="5" width="750" height="228" rx="8" fill="#fafafe" stroke="#c8d8f0" stroke-width="1.2"/>
   <text x="380" y="26" text-anchor="middle" font-size="13" font-weight="700" fill="#1a4a8a">Od FFT spektra k oktávové analýze</text>
 
@@ -722,10 +505,10 @@ NMgr. Řídicí a informační systémy 2026 · Podklady: PMZS – Frekvenční 
   <text x="185" y="200" text-anchor="middle" font-size="10" fill="#555">frekvence →</text>
 
   <!-- Arrow -->
-  <text x="375" y="120" text-anchor="middle" font-size="28" fill="#aaa">→</text>
-  <text x="375" y="140" text-anchor="middle" font-size="10" fill="#888">součet</text>
-  <text x="375" y="153" text-anchor="middle" font-size="10" fill="#888">energie</text>
-  <text x="375" y="166" text-anchor="middle" font-size="10" fill="#888">v pásmu</text>
+  <text x="375" y="120" text-anchor="middle" font-size="28" fill="#888">→</text>
+  <text x="375" y="140" text-anchor="middle" font-size="10" fill="#666">součet</text>
+  <text x="375" y="153" text-anchor="middle" font-size="10" fill="#666">energie</text>
+  <text x="375" y="166" text-anchor="middle" font-size="10" fill="#666">v pásmu</text>
 
   <!-- Octave bars (right) -->
   <text x="580" y="48" text-anchor="middle" font-size="11" fill="#1a4a8a">Oktávové pásmo (dB)</text>
@@ -741,8 +524,8 @@ NMgr. Řídicí a informační systémy 2026 · Podklady: PMZS – Frekvenční 
     <rect x="683" y="155" width="38" height="25"/><text x="702" y="198" text-anchor="middle" font-size="9" fill="#555">4k</text>
   </g>
   <text x="580" y="215" text-anchor="middle" font-size="10" fill="#555">střední frekvence pásma [Hz]</text>
-  <text x="415" y="175" font-size="9" fill="#555" text-anchor="middle">0</text>
-  <text x="415" y="100" font-size="9" fill="#555" text-anchor="middle">dB</text>
+  <text x="409" y="183" font-size="9" fill="#555" text-anchor="end">0</text>
+  <text x="415" y="49" font-size="9" fill="#555" text-anchor="middle">dB</text>
 </svg>
 <p class="diagram-label">Každý sloupcový graf oktávové analýzy (vpravo) vznikne součtem výkonů z odpovídajícího frekvenčního pásma FFT spektra (vlevo). Výsledkem je přehledné zobrazení energetického rozložení po oktávách.</p>
 </div>
@@ -776,7 +559,7 @@ NMgr. Řídicí a informační systémy 2026 · Podklady: PMZS – Frekvenční 
 </table>
 
 <div class="diagram-wrap">
-<svg viewBox="0 0 760 210" xmlns="http://www.w3.org/2000/svg" font-family="Georgia, serif">
+<svg viewBox="0 0 760 210" xmlns="http://www.w3.org/2000/svg" font-family="Georgia, serif" style="--w:860px">
   <rect x="5" y="5" width="750" height="198" rx="8" fill="#fafafe" stroke="#c8d8f0" stroke-width="1.2"/>
   <text x="380" y="26" text-anchor="middle" font-size="13" font-weight="700" fill="#1a4a8a">Frekvenční charakteristiky váhových filtrů A, B, C</text>
   <line x1="80" y1="155" x2="700" y2="155" stroke="#777" stroke-width="1.2"/>
@@ -818,11 +601,11 @@ NMgr. Řídicí a informační systémy 2026 · Podklady: PMZS – Frekvenční 
   <!-- Reference line at 0 dB -->
   <line x1="80" y1="72" x2="700" y2="72" stroke="#888" stroke-width="0.8" stroke-dasharray="3,3"/>
 
-  <!-- Legend -->
+  <!-- Legend --><g transform="translate(-85 64)">
   <line x1="520" y1="35" x2="548" y2="35" stroke="#c04040" stroke-width="2.5"/><text x="555" y="39" font-size="11" fill="#c04040">A-vážení  dB(A)</text>
-  <line x1="520" y1="50" x2="548" y2="50" stroke="#c8960c" stroke-width="2" stroke-dasharray="4,3"/><text x="555" y="54" font-size="11" fill="#c8960c">B-vážení  dB(B)</text>
+  <line x1="520" y1="50" x2="548" y2="50" stroke="#c8960c" stroke-width="2" stroke-dasharray="4,3"/><text x="555" y="54" font-size="11" fill="#8a6400">B-vážení  dB(B)</text>
   <line x1="520" y1="65" x2="548" y2="65" stroke="#0a6040" stroke-width="2" stroke-dasharray="8,4"/><text x="555" y="69" font-size="11" fill="#0a6040">C-vážení  dB(C)</text>
-</svg>
+</g></svg>
 <p class="diagram-label">A-vážení silně potlačuje nízké a velmi vysoké frekvence — odpovídá citlivosti ucha při nízké hlasitosti. C-vážení je téměř ploché — používá se pro měření vysokých hladin (rázové zvuky, výbušniny).</p>
 </div>
 
@@ -862,7 +645,7 @@ NMgr. Řídicí a informační systémy 2026 · Podklady: PMZS – Frekvenční 
 <h3>1. Smíchávání kanálů (stereo → mono)</h3>
 <p>Pokud měříme vícekanálový signál (např. stereo zvuk), pro frekvenční analýzu ho zprůměrujeme do jednoho kanálu:</p>
 <div class="formula">\[ y[n] = \frac{1}{K} \sum_{k=1}^{K} x_k[n] \]</div>
-<p>kde \(K\) je celkový počet kanálů a \(x_k[n]\) je signál k-tého kanálu. Výsledný signál \(y[n]\) je aritmetický průměr všech kanálů — sečteme a vydělíme počtem.</p>
+<p>kde \(K\) je celkový počet kanálů a \(x_k[n]\) je signál \(k\)-tého kanálu. Výsledný signál \(y[n]\) je aritmetický průměr všech kanálů — sečteme a vydělíme počtem.</p>
 
 <div class="grid2">
   <div class="card">
@@ -888,7 +671,7 @@ NMgr. Řídicí a informační systémy 2026 · Podklady: PMZS – Frekvenční 
 <p>Normalizace se hodí pro srovnání signálů různých amplitud nebo před kompresí a uložením signálu. Po normalizaci je amplituda spektra také normalizovaná — absolutní hodnoty amplitud ztrácejí fyzikální smysl, ale relativní poměry zůstávají.</div>
 
 <div class="note"><strong>Správné pořadí předzpracování:</strong>
-<ol style="margin-top:6px;">
+<ol>
   <li>Smíchání kanálů (stereo → mono)</li>
   <li>Odstranění SS složky (odečtení průměru)</li>
   <li>Normalizace (volitelně — podle účelu)</li>
@@ -917,7 +700,7 @@ NMgr. Řídicí a informační systémy 2026 · Podklady: PMZS – Frekvenční 
   <tr><td>Hladina akustického tlaku</td><td>\(L_p = 20\log_{10}(p/p_0)\), \(p_0 = 20\,\mu\text{Pa}\)</td></tr>
   <tr><td>Sčítání hladin v dB</td><td>\(L = 10\log_{10}(\sum_i 10^{L_i/10})\)</td></tr>
   <tr><td>Frekvenční rozlišení</td><td>\(\Delta f = f_s/N = 1/T\)</td></tr>
-  <tr><td>Frekvence k-té čáry</td><td>\(f_k = k \cdot f_s/N\)</td></tr>
+  <tr><td>Frekvence \(k\)-té čáry</td><td>\(f_k = k \cdot f_s/N\)</td></tr>
   <tr><td>Nyquistova frekvence</td><td>\(f_{Ny} = f_s/2\)</td></tr>
   <tr><td>Definice oktávy</td><td>\(f_2 = 2 f_1\)</td></tr>
   <tr><td>Střední frekvence oktávy</td><td>\(f_m = \sqrt{f_1 f_2}\)</td></tr>
@@ -934,19 +717,19 @@ NMgr. Řídicí a informační systémy 2026 · Podklady: PMZS – Frekvenční 
   <tr><td>dB(A) = dB</td><td>dB(A) je po aplikaci A-váhového filtru — různé veličiny</td></tr>
   <tr><td>Oktávová pásma mají konstantní šířku v Hz</td><td>Konstantní je poměr \(f_2/f_1 = 2\), šířka v Hz roste</td></tr>
   <tr><td>Spektrogram = FFT</td><td>Spektrogram = sada FFT na klouzavých oknech → 2D</td></tr>
-  <tr><td>Lepší rozlišení FFT → více vzorků N při stejném T</td><td>Lepší rozlišení → delší záznam T (více vzorků N při stejném \(f_s\))</td></tr>
+  <tr><td>Lepší rozlišení FFT → více vzorků \(N\) při stejném \(T\)</td><td>Lepší rozlišení → delší záznam \(T\) (více vzorků \(N\) při stejném \(f_s\))</td></tr>
   <tr><td>Třetinooktáva = třetina oktávy v Hz</td><td>Třetinooktáva = \(f_2/f_1 = 2^{1/3}\), logaritmická třetina</td></tr>
 </table>
 
 <hr class="sec">
-<div style="background:#1a4a8a;color:white;padding:18px 24px;border-radius:8px;margin-top:24px;">
-  <p style="color:white;font-size:13px;margin:0;text-align:center;">
+<div class="src-note">
+  <p>
     <strong>Otázka 9 – Frekvenční a oktávová analýza diskrétního signálu</strong><br>
     NMgr. Řídicí a informační systémy 2026 · Podklady: PMZS – Frekvenční analýza zvukového signálu
   </p>
 </div>
 
 </div>
-<script defer src="../shared/navbar-inject.js"></script>
+<script defer src="../shared/site.js"></script>
 </body>
 </html>

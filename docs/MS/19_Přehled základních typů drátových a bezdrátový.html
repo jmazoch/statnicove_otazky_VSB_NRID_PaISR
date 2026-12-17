@@ -1,65 +1,11 @@
 <!DOCTYPE html>
-<html lang="cs">
+<html lang="cs" data-subject="ms">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>19. Přehled drátových a bezdrátových sběrnic v MIS</title>
-    <style>* { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: 'Georgia', serif; font-size: 15px; line-height: 1.75; color: #1a1a1a; background: #fafaf8; }
-.page { max-width: 900px; margin: 0 auto; padding: 40px 48px; background: #fff; box-shadow: 0 2px 24px rgba(0,0,0,0.08); }
-h1 { font-size: 26px; font-weight: 700; color: #1a1a1a; border-bottom: 3px solid #1a4a8a; padding-bottom: 12px; margin-bottom: 6px; }
-.subtitle { font-size: 13px; color: #666; margin-bottom: 36px; font-style: italic; }
-h2 { font-size: 19px; font-weight: 700; color: #1a4a8a; margin: 36px 0 10px; padding-left: 12px; border-left: 4px solid #1a4a8a; }
-h3 { font-size: 15px; font-weight: 700; color: #2a2a2a; margin: 20px 0 8px; }
-p { margin: 8px 0 10px; text-align: justify; }
-.def { background: #eef4ff; border-left: 4px solid #1a4a8a; padding: 10px 16px; margin: 12px 0; font-style: italic; border-radius: 0 6px 6px 0; color: #1a3a6a; }
-.note { background: #fffbea; border-left: 4px solid #c8960c; padding: 10px 16px; margin: 12px 0; border-radius: 0 6px 6px 0; font-size: 14px; }
-.danger { background: #fff0f0; border-left: 4px solid #8a1a1a; padding: 10px 16px; margin: 12px 0; border-radius: 0 6px 6px 0; font-size: 14px; }
-ul, ol { margin: 8px 0 10px 24px; }
-li { margin-bottom: 4px; }
-table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 14px; }
-th { background: #1a4a8a; color: #fff; padding: 8px 12px; text-align: left; }
-td { padding: 7px 12px; border-bottom: 1px solid #e0e0e0; vertical-align: top; }
-tr:nth-child(even) td { background: #f5f8ff; }
-.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 14px 0; }
-.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin: 14px 0; }
-.card { background: #f5f8ff; border: 1px solid #c8d8f0; border-radius: 8px; padding: 12px 14px; }
-.card h4 { font-size: 13px; color: #1a4a8a; margin-bottom: 6px; font-weight: 700; }
-.card p { font-size: 13px; margin: 0; text-align: left; }
-.toc { background: #f0f4fa; border: 1px solid #c0cfea; border-radius: 8px; padding: 16px 20px; margin-bottom: 28px; }
-.toc h3 { color: #1a4a8a; margin-bottom: 10px; font-size: 14px; }
-.toc ol { font-size: 13px; }
-.toc li { margin-bottom: 3px; }
-.toc a { color: #1a4a8a; text-decoration: none; }
-.toc a:hover { text-decoration: underline; }
-code { background: #f0f4ff; padding: 1px 5px; border-radius: 3px; font-family: 'Courier New', monospace; font-size: 13px; color: #1a4a8a; }
-pre { background:#0f172a; color:#e5e7eb; padding:12px 16px; border-radius:8px; overflow-x:auto; font-size:13px; line-height:1.45; margin:14px 0; }
-pre code { background: transparent; color: inherit; padding:0; }
-.flow { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 14px 0; justify-content: center; }
-.fbox { background: #f0f4ff; border: 1.5px solid #1a4a8a; border-radius: 6px; padding: 7px 14px; font-size: 13px; font-weight: 600; color: #1a4a8a; }
-.farr { font-size: 20px; color: #888; }
-hr.sec { border: none; border-top: 2px solid #e8eef8; margin: 36px 0; }
-@media print { body { background:#fff; } .page { box-shadow:none; padding: 24px 36px; } }
-.figure { background:#f8fbff; border:1px solid #d8e3f4; border-radius:8px; padding:12px; margin:14px 0; text-align:center; }
-.figure img { max-width:100%; height:auto; border-radius:6px; display:block; margin:0 auto; }
-.figcap { font-size:13px; color:#53698f; margin-top:8px; font-style:italic; text-align:center; }
-span.math { font-family: 'Times New Roman', Times, serif; font-style: italic; font-weight: bold; color: #1a4a8a; font-size: 1.1em; padding: 0 2px; }
-.img-container { text-align: center; margin: 14px 0; background: #f8fbff; padding: 12px; border-radius: 8px; border: 1px solid #d8e3f4; }
-.img-container svg { max-width: 100%; height: auto; }
-ul.checklist { list-style-type: none; padding-left: 0; }
-ul.checklist li { margin-bottom: 8px; position: relative; padding-left: 24px; }
-ul.checklist li::before { content: '✓'; color: #1a4a8a; font-weight: bold; position: absolute; left: 0; }
-.highlight { font-weight: bold; color: #c53030; }
-.badge-dom { display: inline-block; padding: 3px 8px; background: #e74c3c; color: white; border-radius: 4px; font-size: 0.8em; font-weight: bold; }
-.badge-rec { display: inline-block; padding: 3px 8px; background: #3498db; color: white; border-radius: 4px; font-size: 0.8em; font-weight: bold; }
-.podcast-wrap { position: fixed; left: calc(50% + 472px); top: 50%; transform: translateY(-50%); z-index: 80; width: 58px; height: 520px; margin: 0; display: flex; align-items: center; justify-content: center; background: rgba(255,253,248,0.96); border: 1px solid rgba(31,36,31,0.16); border-radius: 999px; box-shadow: 0 12px 34px rgba(0,0,0,0.18); }
-.podcast-label { display: none; }
-.podcast-toggle { display: none; }
-.podcast-player { width: 480px; height: 38px; transform: rotate(90deg); transform-origin: center; flex: 0 0 auto; }
-@media (max-width: 1120px) { .podcast-wrap { left: auto; right: 8px; } }
-@media (max-width: 760px) { .podcast-toggle { position: fixed; right: 14px; bottom: 14px; z-index: 82; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border: 0; border-radius: 999px; background: #1a4a8a; color: #fff; font-family: Arial, sans-serif; font-size: 13px; font-weight: 800; box-shadow: 0 10px 28px rgba(0,0,0,0.22); cursor: pointer; } .podcast-wrap { display: none; left: 12px; right: 12px; bottom: 72px; top: auto; transform: none; width: auto; height: auto; min-height: 54px; border-radius: 14px; padding: 8px 10px; } .podcast-wrap.is-open { display: flex; } .podcast-label { display: none; } .podcast-player { width: 100%; max-width: 520px; transform: none; } }
-</style>
-<link rel="stylesheet" href="../shared/navbar-styles.css">
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../shared/site.css">
 </head>
 <body>
 <header class="topbar" id="topbar">
@@ -68,67 +14,13 @@ ul.checklist li::before { content: '✓'; color: #1a4a8a; font-weight: bold; pos
       <strong>Státnicové otázky</strong>
       <span>README a přehled vypracovaných HTML otázek</span>
     </a>
-    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Otevřít menu" id="navToggle">
-      <span aria-hidden="true"></span>
-    </button>
-    <nav class="nav-links" id="site-nav">
-      <a href="../index.html">Main</a>
-      <a href="../index.html#otazky">Otázky</a>
-      
-      <div class="nav-item" id="nav-rs">
-        <a href="../index.html#rs">RS (1–7) <span class="nav-chevron">▼</span></a>
-        <div class="nav-dropdown">
-          <a href="../RS/1_RS_synteza_spojitech_regulacnich_obvodu.html">1. Syntéza spojitých regulačních...</a>
-          <a href="../RS/2_RS_prakticke_aspekty_pid_regulatoru.html">2. Praktické aspekty PID...</a>
-          <a href="../RS/3_RS_stavova_regulace.html">3. Stavová regulace</a>
-          <a href="../RS/4_RS_rozvetvene_a_vicerozmerne_regulacni_obvody.html">4. Rozvětvené a vícerozměrné...</a>
-          <a href="../RS/5_RS_synteza_nelinearnich_r_o.html">5. Syntéza nelineárních...</a>
-          <a href="../RS/6_RS_staticka_optimalizace.html">6. Statická optimalizace</a>
-          <a href="../RS/7_RS_dynamicka_optimalizace.html">7. Dynamická optimalizace</a>
-        </div>
-      </div>
-      
-      <div class="nav-item" id="nav-pmzs">
-        <a href="../index.html#pmzs">PMZS (8–14) <span class="nav-chevron">▼</span></a>
-        <div class="nav-dropdown">
-          <a href="../PMZS/8_statnice_okenni_funkce.html">8. Váhové okenní funkce</a>
-          <a href="../PMZS/9_statnice_frekvencni.html">9. Analýzy diskrétního signálu</a>
-          <a href="../PMZS/10_frekvencni_spektra_modulace.html">10. Frekvenční spektra...</a>
-          <a href="../PMZS/11_Amplitudové analogové modulace, úhlové analogové modulace.html">11. Amplitudové modulace...</a>
-          <a href="../PMZS/12_Systémy pro zpracování signálu.html">12. Systémy pro zpracování...</a>
-          <a href="../PMZS/13_prevody_PCM_PAM_PWM_PPM_PNM.html">13. Převod analogové...</a>
-          <a href="../PMZS/14_Digitální modulace signálu.html">14. Digitální modulace</a>
-        </div>
-      </div>
-      
-      <div class="nav-item" id="nav-ms">
-        <a href="../index.html#ms">MS (15–20) <span class="nav-chevron">▼</span></a>
-        <div class="nav-dropdown">
-          <a href="15_Obecné vlastnosti měřicího informačního systému.html">15. Vlastnosti měřicího systému</a>
-          <a href="16_priciny_vzniku_chyb_v_mericich_informacnich_systemech.html">16. Příčiny chyb...</a>
-          <a href="17_Statistické_parametry_měřícího_signálu.html">17. Statistické parametry...</a>
-          <a href="18_Statické_a_dynamické_vlastnosti_MIS.html">18. Statické a dynamické...</a>
-          <a href="#">19. Drátové a bezdrátové...</a>
-          <a href="20_EMC.html">20. EMC a kvalita signálu</a>
-        </div>
-      </div>
-      
-      <div class="nav-item" id="nav-paisr">
-        <a href="../index.html#paisr">PaISR <span class="nav-chevron">▼</span></a>
-        <div class="nav-dropdown">
-          <a href="../PaISR/statnice_freertos.html">FreeRTOS</a>
-          <a href="../PaISR/SW_Engineering.html">SWI</a>
-          <a href="../PaISR/mobilni_platformy_statnice.html">Android</a>
-        </div>
-      </div>
-    </nav>
   </div>
 </header>
 <div class="page">
 <h1>19. Přehled základních typů drátových a bezdrátových sběrnic v MIS</h1>
 <p class="subtitle">Vypracovaná státnicová otázka · Řídicí a informační systémy 2026 · Podklady: přednášky a skripta MŘ a PMZS</p>
 
-<button class="podcast-toggle" type="button" aria-label="Podcast" onclick="var p=this.nextElementSibling;if(p){p.classList.toggle('is-open');this.textContent=p.classList.contains('is-open')?'X':'▶';}">▶</button><div class="podcast-wrap"><span class="podcast-label">Podcast</span><audio class="podcast-player" controls preload="none" src="../podcast/19.%20P%C5%99ehled%20z%C3%A1kladn%C3%ADch%20typ%C5%AF%20dr%C3%A1tov%C3%BDch%20a%20bezdr%C3%A1tov%C3%BDch%20sb%C4%9Brnic%20pou%C5%BE%C3%ADvan%C3%BDch%20v%20MIS%20a%20jejich%20z%C3%A1kladn%C3%AD%20parametry.%20Topologie%20sb%C4%9Brnicov%C3%BDch%20syst%C3%A9m%C5%AF%20pro%20p%C5%99enos%20dat..m4a">Váš prohlížeč nepodporuje audio přehrávač.</audio></div>
+<div class="podcast"><span class="podcast-label">Podcast</span><audio controls preload="none" src="../podcast/19.%20P%C5%99ehled%20z%C3%A1kladn%C3%ADch%20typ%C5%AF%20dr%C3%A1tov%C3%BDch%20a%20bezdr%C3%A1tov%C3%BDch%20sb%C4%9Brnic%20pou%C5%BE%C3%ADvan%C3%BDch%20v%20MIS%20a%20jejich%20z%C3%A1kladn%C3%AD%20parametry.%20Topologie%20sb%C4%9Brnicov%C3%BDch%20syst%C3%A9m%C5%AF%20pro%20p%C5%99enos%20dat..m4a">Váš prohlížeč nepodporuje audio přehrávač.</audio></div>
 
 <div class="def">
     Znalost principů sériových sběrnic, napěťových úrovní, mechanismů pro řešení kolizí a topologií je klíčová pro pochopení struktury a funkce moderních Měřicích a Informačních Systémů (MIS).
@@ -145,7 +37,7 @@ ul.checklist li::before { content: '✓'; color: #1a4a8a; font-weight: bold; pos
         <h3>Sběrnicová (Bus)</h3>
         <p>Jedno sdílené komunikační médium (páteř) pro všechny uzly.</p>
         <div class="img-container">
-            <svg width="250" height="120" viewBox="0 0 250 120">
+            <svg viewBox="0 0 250 120">
                 <line x1="20" y1="60" x2="230" y2="60" stroke="#34495e" stroke-width="4"/>
                 <circle cx="50" cy="20" r="15" fill="#3498db"/> <line x1="50" y1="35" x2="50" y2="60" stroke="#34495e" stroke-width="2"/>
                 <circle cx="125" cy="100" r="15" fill="#3498db"/> <line x1="125" y1="85" x2="125" y2="60" stroke="#34495e" stroke-width="2"/>
@@ -163,7 +55,7 @@ ul.checklist li::before { content: '✓'; color: #1a4a8a; font-weight: bold; pos
         <h3>Hvězdicová (Star)</h3>
         <p>Všechny uzly připojeny k centrálnímu bodu (Master/Switch).</p>
         <div class="img-container">
-            <svg width="250" height="150" viewBox="0 0 250 150">
+            <svg viewBox="0 0 250 150">
                 <circle cx="125" cy="75" r="20" fill="#e74c3c"/>
                 <line x1="125" y1="75" x2="60" y2="30" stroke="#34495e" stroke-width="2"/> <circle cx="60" cy="30" r="15" fill="#3498db"/>
                 <line x1="125" y1="75" x2="190" y2="30" stroke="#34495e" stroke-width="2"/> <circle cx="190" cy="30" r="15" fill="#3498db"/>
@@ -182,7 +74,7 @@ ul.checklist li::before { content: '✓'; color: #1a4a8a; font-weight: bold; pos
         <h3>Kruhová (Ring)</h3>
         <p>Uzly propojeny do uzavřeného kruhu, data putují jedním směrem.</p>
         <div class="img-container">
-            <svg width="250" height="150" viewBox="0 0 250 150">
+            <svg viewBox="0 0 250 150">
                 <circle cx="125" cy="75" r="50" stroke="#34495e" stroke-width="2" fill="none"/>
                 <circle cx="125" cy="25" r="15" fill="#3498db"/>
                 <circle cx="175" cy="75" r="15" fill="#3498db"/>
@@ -200,7 +92,7 @@ ul.checklist li::before { content: '✓'; color: #1a4a8a; font-weight: bold; pos
         <h3>Stromová (Tree)</h3>
         <p>Kombinace hvězdy a sběrnice, hierarchické uspořádání.</p>
         <div class="img-container">
-            <svg width="250" height="150" viewBox="0 0 250 150">
+            <svg viewBox="0 0 250 150">
                 <circle cx="125" cy="20" r="15" fill="#e74c3c"/>
                 <line x1="125" y1="20" x2="70" y2="70" stroke="#34495e" stroke-width="2"/> <circle cx="70" cy="70" r="15" fill="#f1c40f"/>
                 <line x1="125" y1="20" x2="180" y2="70" stroke="#34495e" stroke-width="2"/> <circle cx="180" cy="70" r="15" fill="#f1c40f"/>
@@ -220,7 +112,7 @@ ul.checklist li::before { content: '✓'; color: #1a4a8a; font-weight: bold; pos
         <h3>Mřížková (Mesh)</h3>
         <p>Uzly jsou vzájemně propojeny (částečně nebo plně).</p>
         <div class="img-container">
-            <svg width="250" height="150" viewBox="0 0 250 150">
+            <svg viewBox="0 0 250 150">
                 <line x1="70" y1="40" x2="180" y2="40" stroke="#34495e" stroke-width="2"/>
                 <line x1="70" y1="110" x2="180" y2="110" stroke="#34495e" stroke-width="2"/>
                 <line x1="70" y1="40" x2="70" y2="110" stroke="#34495e" stroke-width="2"/>
@@ -254,7 +146,7 @@ ul.checklist li::before { content: '✓'; color: #1a4a8a; font-weight: bold; pos
         <div>
             <h4>Zapojení</h4>
             <div class="img-container">
-                <svg viewBox="0 0 350 150">
+                <svg viewBox="0 0 374 150" style="--w:390px">
                     <line x1="30" y1="50" x2="320" y2="50" stroke="#c0392b" stroke-width="3"/> <text x="325" y="55" font-size="12">CAN_H</text>
                     <line x1="30" y1="90" x2="320" y2="90" stroke="#2980b9" stroke-width="3"/> <text x="325" y="95" font-size="12">CAN_L</text>
                     <rect x="30" y="45" width="10" height="50" fill="#7f8c8d"/> <text x="5" y="75" font-size="10">120Ω</text>
@@ -273,7 +165,7 @@ ul.checklist li::before { content: '✓'; color: #1a4a8a; font-weight: bold; pos
         <div>
             <h4>Napěťové úrovně a Rámec</h4>
             <div class="img-container">
-                <svg viewBox="0 0 350 150">
+                <svg viewBox="-10 0 360 150" style="--w:450px">
                     <!-- Base 2.5V -->
                     <line x1="20" y1="80" x2="330" y2="80" stroke="#7f8c8d" stroke-dasharray="4"/>
                     <text x="0" y="85" font-size="10">2.5V</text>
@@ -284,7 +176,7 @@ ul.checklist li::before { content: '✓'; color: #1a4a8a; font-weight: bold; pos
                     
                     <!-- CAN_L -->
                     <path d="M 30,80 L 80,80 L 90,120 L 170,120 L 180,80 L 230,80 L 240,120 L 280,120 L 290,80 L 330,80" stroke="#2980b9" fill="none" stroke-width="2"/>
-                    <text x="110" y="140" font-size="10" fill="#2980b9">CAN_L (1.5V)</text>
+                    <text x="110" y="140" font-size="10" fill="#20699a">CAN_L (1.5V)</text>
                     
                     <text x="35" y="100" font-size="10">Rec. 1</text>
                     <text x="110" y="100" font-size="10" font-weight="bold">Dom. 0</text>
@@ -312,7 +204,7 @@ ul.checklist li::before { content: '✓'; color: #1a4a8a; font-weight: bold; pos
         <div>
             <h4>Zapojení</h4>
             <div class="img-container">
-                <svg viewBox="0 0 350 150">
+                <svg viewBox="0 0 350 150" style="--w:370px">
                     <line x1="40" y1="20" x2="310" y2="20" stroke="#e74c3c" stroke-width="2"/> <text x="10" y="25" font-size="12">Vcc</text>
                     <rect x="80" y="20" width="8" height="30" fill="#7f8c8d"/> <text x="60" y="40" font-size="10">Rp</text>
                     <rect x="120" y="20" width="8" height="30" fill="#7f8c8d"/> <text x="135" y="40" font-size="10">Rp</text>
@@ -336,7 +228,7 @@ ul.checklist li::before { content: '✓'; color: #1a4a8a; font-weight: bold; pos
         <div>
             <h4>Rámec přenosu</h4>
             <div class="img-container">
-                <svg viewBox="0 0 350 150">
+                <svg viewBox="0 0 350 150" style="--w:440px">
                     <text x="10" y="35" font-size="12">SDA</text>
                     <!-- START condition: SDA goes low while SCL is high -->
                     <path d="M 40,20 L 70,20 L 80,45 L 320,45" stroke="#2980b9" fill="none" stroke-width="2"/>
@@ -344,7 +236,7 @@ ul.checklist li::before { content: '✓'; color: #1a4a8a; font-weight: bold; pos
                     <path d="M 40,70 L 90,70 L 100,95 L 120,95 L 130,70 L 150,70 L 160,95 L 180,95 L 190,70 L 210,70" stroke="#27ae60" fill="none" stroke-width="2"/>
                     
                     <line x1="75" y1="10" x2="75" y2="110" stroke="#e74c3c" stroke-dasharray="3"/>
-                    <text x="60" y="125" font-size="10" fill="#e74c3c">START</text>
+                    <text x="60" y="125" font-size="10" fill="#c8372a">START</text>
                     
                     <text x="120" y="35" font-size="10">Addr (7 bit)</text>
                     <text x="210" y="35" font-size="10">R/W</text>
@@ -369,7 +261,7 @@ ul.checklist li::before { content: '✓'; color: #1a4a8a; font-weight: bold; pos
         <div>
             <h4>Zapojení</h4>
             <div class="img-container">
-                <svg viewBox="0 0 350 150">
+                <svg viewBox="0 0 350 150" style="--w:420px">
                     <rect x="20" y="20" width="70" height="110" fill="#3498db"/> <text x="30" y="40" font-size="14" fill="white">Master</text>
                     <rect x="240" y="20" width="60" height="40" fill="#9b59b6"/> <text x="250" y="45" font-size="12" fill="white">Slave 1</text>
                     <rect x="240" y="80" width="60" height="40" fill="#9b59b6"/> <text x="250" y="105" font-size="12" fill="white">Slave 2</text>
@@ -396,7 +288,7 @@ ul.checklist li::before { content: '✓'; color: #1a4a8a; font-weight: bold; pos
         <div>
             <h4>Průběh signálů (Rámec)</h4>
             <div class="img-container">
-                <svg viewBox="0 0 350 150">
+                <svg viewBox="0 0 350 158" style="--w:370px">
                     <text x="10" y="25" font-size="12">CS</text>
                     <path d="M 40,15 L 60,15 L 70,40 L 300,40 L 310,15 L 340,15" stroke="red" fill="none" stroke-width="2"/>
                     
@@ -407,7 +299,7 @@ ul.checklist li::before { content: '✓'; color: #1a4a8a; font-weight: bold; pos
                     <path d="M 40,135 L 70,135 L 80,110 L 100,110 L 110,135 L 130,135 L 140,110 L 160,110 L 170,135 L 200,135" stroke="black" fill="none" stroke-width="2"/>
                     
                     <line x1="90" y1="50" x2="90" y2="140" stroke="#bdc3c7" stroke-dasharray="3"/>
-                    <text x="85" y="45" font-size="10">bit 7</text>
+                    <text x="90" y="152" font-size="10" text-anchor="middle">bit 7</text>
                 </svg>
             </div>
         </div>
@@ -419,7 +311,7 @@ ul.checklist li::before { content: '✓'; color: #1a4a8a; font-weight: bold; pos
 <div class="card">
     <h3>1-Wire</h3>
     <p>Sběrnice firmy Dallas Semiconductor. Používá jediný datový vodič (DQ) pro obousměrný datový přenos i parazitní napájení senzorů. Komunikace probíhá ve striktních časových slotech (délka 60 µs až 120 µs).</p>
-    <ul class="checklist" style="margin-bottom: 15px;">
+    <ul class="checklist">
         <li><strong>Zápis logické 1 (Write 1):</strong> Řídicí zařízení (Master) stáhne datový vodič k logické 0 na velmi krátkou dobu (1 µs až 15 µs) a poté jej uvolní, aby pull-up rezistor obnovil úroveň logické 1 na zbytek slotu.</li>
         <li><strong>Zápis logické 0 (Write 0):</strong> Řídicí zařízení stáhne sběrnici k logické 0 a drží ji v tomto stavu po celou dobu trvání časového slotu (tj. 60 µs až 120 µs).</li>
     </ul>
@@ -440,14 +332,14 @@ ul.checklist li::before { content: '✓'; color: #1a4a8a; font-weight: bold; pos
         <div>
             <h4>Zapojení</h4>
             <div class="img-container">
-                <svg viewBox="0 0 350 150">
+                <svg viewBox="0 0 350 150" style="--w:420px">
                     <rect x="20" y="35" width="90" height="80" fill="#3498db"/> <text x="35" y="70" font-size="14" fill="white">MCU 1</text>
                     <rect x="240" y="35" width="90" height="80" fill="#9b59b6"/> <text x="255" y="70" font-size="14" fill="white">MCU 2</text>
 
                     <line x1="110" y1="55" x2="240" y2="55" stroke="#1a1a1a" stroke-width="2"/> <text x="145" y="48" font-size="10">TX</text>
                     <line x1="110" y1="85" x2="240" y2="85" stroke="#1a1a1a" stroke-width="2"/> <text x="145" y="78" font-size="10">RX</text>
 
-                    <line x1="110" y1="115" x2="240" y2="115" stroke="#27ae60" stroke-width="2"/> <text x="160" y="110" font-size="10" fill="#27ae60">GND</text>
+                    <line x1="110" y1="115" x2="240" y2="115" stroke="#27ae60" stroke-width="2"/> <text x="160" y="110" font-size="10" fill="#1c7d45">GND</text>
 
                     <text x="120" y="30" font-size="10">TX z MCU 1 do RX MCU 2</text>
                     <text x="120" y="140" font-size="10">RX z MCU 2 do TX MCU 1</text>
@@ -457,12 +349,12 @@ ul.checklist li::before { content: '✓'; color: #1a4a8a; font-weight: bold; pos
         <div>
             <h4>Datový rámec</h4>
             <div class="img-container">
-                <svg viewBox="0 0 350 150">
+                <svg viewBox="0 0 350 150" style="--w:440px">
                     <text x="10" y="25" font-size="12">Idle</text>
                     <path d="M 40,20 L 80,20 L 90,50 L 110,50 L 120,20 L 150,20 L 160,50 L 180,50 L 190,20 L 220,20 L 230,50 L 250,50 L 260,20 L 290,20 L 300,20" stroke="#2980b9" fill="none" stroke-width="2"/>
 
                     <line x1="90" y1="10" x2="90" y2="110" stroke="#e74c3c" stroke-dasharray="3"/>
-                    <text x="78" y="122" font-size="10" fill="#e74c3c">Start</text>
+                    <text x="78" y="122" font-size="10" fill="#c8372a">Start</text>
 
                     <line x1="120" y1="10" x2="120" y2="110" stroke="#95a5a6" stroke-dasharray="3"/>
                     <text x="108" y="122" font-size="10">D0</text>
@@ -477,9 +369,9 @@ ul.checklist li::before { content: '✓'; color: #1a4a8a; font-weight: bold; pos
                     <line x1="270" y1="10" x2="270" y2="110" stroke="#95a5a6" stroke-dasharray="3"/>
                     <text x="258" y="122" font-size="10">D5</text>
 
-                    <text x="115" y="38" font-size="10">8 datových bitů</text>
-                    <text x="245" y="38" font-size="10">Parita</text>
-                    <text x="285" y="38" font-size="10">Stop</text>
+                    <text x="120" y="139" font-size="10">8 datových bitů</text>
+                    <text x="245" y="139" font-size="10">Parita</text>
+                    <text x="285" y="139" font-size="10">Stop</text>
                 </svg>
             </div>
         </div>
@@ -507,7 +399,7 @@ ul.checklist li::before { content: '✓'; color: #1a4a8a; font-weight: bold; pos
         <div>
             <h4>Zapojení</h4>
             <div class="img-container">
-                <svg viewBox="0 0 350 150">
+                <svg viewBox="0 0 350 150" style="--w:420px">
                     <rect x="20" y="30" width="80" height="90" fill="#3498db"/> <text x="35" y="80" font-size="14" fill="white">PC (DTE)</text>
                     <rect x="250" y="30" width="80" height="90" fill="#9b59b6"/> <text x="260" y="80" font-size="14" fill="white">Device</text>
                     
@@ -523,10 +415,10 @@ ul.checklist li::before { content: '✓'; color: #1a4a8a; font-weight: bold; pos
         <div>
             <h4>Rámec přenosu</h4>
             <div class="img-container">
-                <svg viewBox="0 0 350 150">
+                <svg viewBox="-12 0 362 150" style="--w:450px">
                     <line x1="20" y1="75" x2="330" y2="75" stroke="#7f8c8d" stroke-dasharray="4"/>
-                    <text x="0" y="30" font-size="10">+V (0)</text>
-                    <text x="0" y="120" font-size="10">-V (1)</text>
+                    <text x="-8" y="30" font-size="10">+V (0)</text>
+                    <text x="-8" y="120" font-size="10">-V (1)</text>
                     
                     <path d="M 30,120 L 70,120 L 80,30 L 110,30 L 120,120 L 150,120 L 160,30 L 190,30 L 200,120 L 270,120 L 280,30 L 320,30" stroke="#c0392b" fill="none" stroke-width="2"/>
                     
@@ -556,7 +448,7 @@ ul.checklist li::before { content: '✓'; color: #1a4a8a; font-weight: bold; pos
         <div>
             <h4>Zapojení sítě (Sběrnice)</h4>
             <div class="img-container">
-                <svg viewBox="0 0 350 150">
+                <svg viewBox="0 0 366 150" style="--w:460px">
                     <line x1="30" y1="50" x2="320" y2="50" stroke="#c0392b" stroke-width="2"/> <text x="325" y="55" font-size="10">A (D+)</text>
                     <line x1="30" y1="80" x2="320" y2="80" stroke="#2980b9" stroke-width="2"/> <text x="325" y="85" font-size="10">B (D-)</text>
                     <rect x="30" y="45" width="10" height="40" fill="#7f8c8d"/> <text x="5" y="70" font-size="10">Rt</text>
@@ -577,7 +469,7 @@ ul.checklist li::before { content: '✓'; color: #1a4a8a; font-weight: bold; pos
                     <line x1="285" y1="110" x2="285" y2="80" stroke="black"/>
                 </svg>
             </div>
-            <p style="font-size: 0.85em; color: #7f8c8d; margin-top:-5px;">Na obou koncích kroucené dvojlinky se nacházejí zakončovací rezistory (Rt) eliminující odrazy signálu na dlouhém vedení.</p>
+            <p>Na obou koncích kroucené dvojlinky se nacházejí zakončovací rezistory (Rt) eliminující odrazy signálu na dlouhém vedení.</p>
         </div>
         <div>
             <h4>Porovnání: RS-485 vs RS-232</h4>
@@ -598,7 +490,7 @@ ul.checklist li::before { content: '✓'; color: #1a4a8a; font-weight: bold; pos
         <div>
             <h4>Signály a Kódování (NRZI)</h4>
             <div class="img-container">
-                <svg viewBox="0 0 350 150">
+                <svg viewBox="0 0 350 150" style="--w:350px">
                     <!-- Grid -->
                     <line x1="50" y1="20" x2="50" y2="140" stroke="#ecf0f1" stroke-dasharray="2"/>
                     <line x1="90" y1="20" x2="90" y2="140" stroke="#ecf0f1" stroke-dasharray="2"/>
@@ -620,11 +512,11 @@ ul.checklist li::before { content: '✓'; color: #1a4a8a; font-weight: bold; pos
                     <path d="M 30,50 L 50,50 L 50,90 L 90,90 L 130,90 L 130,50 L 170,50 L 170,90 L 210,90 L 250,90 L 290,90 L 310,90" stroke="#c0392b" fill="none" stroke-width="2"/>
                     
                     <!-- NRZI D- -->
-                    <text x="10" y="120" font-size="12" fill="#2980b9">D-</text>
+                    <text x="10" y="120" font-size="12" fill="#20699a">D-</text>
                     <path d="M 30,100 L 50,100 L 50,60 L 90,60 L 130,60 L 130,100 L 170,100 L 170,60 L 210,60 L 250,60 L 290,60 L 310,60" stroke="#2980b9" fill="none" stroke-width="2"/>
                 </svg>
             </div>
-            <p style="font-size: 0.85em; color: #7f8c8d; margin-top:-5px;">V NRZI kódování (u USB 1.1 a 2.0) znamená logická 0 změnu stavu úrovně signálu, logická 1 znamená setrvání v předchozím stavu.</p>
+            <p>V NRZI kódování (u USB 1.1 a 2.0) znamená logická 0 změnu stavu úrovně signálu, logická 1 znamená setrvání v předchozím stavu.</p>
         </div>
         <div>
             <h4>Základní charakteristika</h4>
@@ -706,7 +598,7 @@ ul.checklist li::before { content: '✓'; color: #1a4a8a; font-weight: bold; pos
 <!-- ======================================================= -->
 <!-- SHRNUTÍ -->
 <!-- ======================================================= -->
-<h2>4. Co určitě umět říct u státnic</h2>
+<h2 class="exam">4. Co určitě umět říct u státnic</h2>
 <div class="note">
     <ul class="checklist">
         <li><strong>Rozdíly topologií:</strong> Znát, co je sběrnice, hvězda, kruh a mesh. Rozumět jejich vlivu na spolehlivost (např. hvězda = výpadek jednoho spoje neshodí síť, ale závisí na centrále; mesh = vysoká redundance tras).</li>
@@ -720,7 +612,7 @@ ul.checklist li::before { content: '✓'; color: #1a4a8a; font-weight: bold; pos
     </ul>
 </div>
 </div>
-<script defer src="../shared/navbar-inject.js"></script>
+<script defer src="../shared/site.js"></script>
 
 </body>
 </html>

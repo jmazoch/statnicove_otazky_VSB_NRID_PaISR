@@ -1,290 +1,21 @@
 <!DOCTYPE html>
-<html lang="cs">
+<html lang="cs" data-subject="paisr">
 <head>
     <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Státnicová otázka: Softwarové inženýrství</title>
-        <link rel="stylesheet" href="../shared/navbar-styles.css">
-    <style>
-            :root {
-                --bg: #f6f1e8;
-                --bg-alt: #ebe3d4;
-                --surface: rgba(255, 252, 246, 0.92);
-                --text: #1a1a1a;
-                --line: rgba(31, 36, 31, 0.12);
-                --brand-strong: #173627;
-            }
-            * { box-sizing: border-box; margin: 0; padding: 0; }
-            body {
-                font-family: 'Georgia', serif;
-                font-size: 15px;
-                line-height: 1.75;
-                color: var(--text);
-                background:
-                    radial-gradient(circle at top left, rgba(194, 109, 44, 0.16), transparent 34%),
-                    radial-gradient(circle at right 20%, rgba(37, 83, 59, 0.12), transparent 28%),
-                    linear-gradient(180deg, var(--bg), var(--bg-alt));
-            }
-                a { color: inherit; }
-                .topbar {
-                        position: sticky;
-                        top: 0;
-                        z-index: 30;
-                        backdrop-filter: blur(14px);
-                        background: rgba(246, 241, 232, 0.82);
-                        border-bottom: 1px solid var(--line);
-                }
-                .topbar-inner {
-                        max-width: 1180px;
-                        margin: 0 auto;
-                        padding: 14px 20px;
-                        display: flex;
-                        align-items: center;
-                        justify-content: space-between;
-                        gap: 16px;
-                }
-                .brand {
-                        display: flex;
-                        flex-direction: column;
-                        gap: 2px;
-                        text-decoration: none;
-                        color: var(--brand-strong);
-                }
-                .brand strong { font-size: 18px; letter-spacing: 0.02em; }
-                .brand span { font-size: 12px; color: #5f665c; }
-                .nav-toggle {
-                        display: none;
-                        align-items: center;
-                        justify-content: center;
-                        width: 46px;
-                        height: 46px;
-                        border: 1px solid rgba(31, 36, 31, 0.12);
-                        border-radius: 14px;
-                        background: #fffdf8;
-                        color: #173627;
-                        cursor: pointer;
-                }
-                .nav-toggle span,
-                .nav-toggle span::before,
-                .nav-toggle span::after {
-                        display: block;
-                        width: 20px;
-                        height: 2px;
-                        background: currentColor;
-                        border-radius: 999px;
-                        position: relative;
-                        transition: transform 0.25s ease, opacity 0.25s ease;
-                }
-                .nav-toggle span::before,
-                .nav-toggle span::after { content: ""; position: absolute; left: 0; }
-                .nav-toggle span::before { top: -6px; }
-                .nav-toggle span::after { top: 6px; }
-                .nav-links { display: flex; align-items: center; gap: 10px; }
-                .nav-item { position: relative; display: flex; align-items: center; }
-                .nav-links a, .nav-item > a {
-                        text-decoration: none;
-                        font-family: Arial, Helvetica, sans-serif;
-                        font-size: 14px;
-                        font-weight: 700;
-                        color: #173627;
-                        padding: 10px 14px;
-                        border-radius: 999px;
-                        transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
-                        display: flex;
-                        align-items: center;
-                        gap: 6px;
-                }
-                .nav-links a:hover, .nav-item > a:hover { background: rgba(37, 83, 59, 0.08); color: #25533b; transform: translateY(-1px); }
-                .nav-dropdown {
-                        position: absolute;
-                        top: 100%;
-                        left: 0;
-                        background: #fffdf8;
-                        min-width: 220px;
-                        border-radius: 12px;
-                        border: 1px solid rgba(31, 36, 31, 0.12);
-                        box-shadow: 0 8px 24px rgba(0,0,0,0.12);
-                        display: none;
-                        flex-direction: column;
-                        z-index: 999;
-                }
-                .nav-item:hover .nav-dropdown { display: flex; }
-                .nav-item.is-open .nav-dropdown { display: flex; }
-                .nav-dropdown a { padding: 10px 14px; border-radius: 0; background: transparent; font-size: 13px; border-bottom: 1px solid rgba(31, 36, 31, 0.12); }
-                .nav-dropdown a:last-child { border-bottom: none; }
-                .nav-dropdown a:hover { background: rgba(37, 83, 59, 0.08); }
-                .nav-links a.nav-disabled { color: #5f665c; opacity: 0.7; pointer-events: none; }
-                .nav-item > a .nav-chevron { font-size: 10px; transition: transform 0.2s ease; }
-
-                .page {
-                        max-width: 900px;
-                        margin: 28px auto 40px;
-                        padding: 40px 48px;
-                        background: #fff;
-                        box-shadow: 0 2px 24px rgba(0,0,0,0.08);
-                }
-                .subtitle { font-size: 13px; color: #666; margin-bottom: 36px; font-style: italic; }
-                h1 { font-size: 26px; font-weight: 700; color: #1a1a1a; border-bottom: 3px solid #1a4a8a; padding-bottom: 12px; margin-bottom: 8px; }
-                h2 { font-size: 19px; font-weight: 700; color: #1a4a8a; margin: 36px 0 10px; padding-left: 12px; border-left: 4px solid #1a4a8a; }
-                h3 { font-size: 15px; font-weight: 700; color: #2a2a2a; margin: 20px 0 8px; }
-                p { margin: 8px 0 10px; text-align: justify; }
-                .def { background: #eef4ff; border-left: 4px solid #1a4a8a; padding: 10px 16px; margin: 12px 0; border-radius: 0 6px 6px 0; color: #1a3a6a; }
-                .note { background: #fffbea; border-left: 4px solid #c8960c; padding: 10px 16px; margin: 12px 0; border-radius: 0 6px 6px 0; font-size: 14px; }
-                .trap { background: #fff0f0; border-left: 4px solid #8a1a1a; padding: 10px 16px; margin: 12px 0; border-radius: 0 6px 6px 0; font-size: 14px; }
-        .flow { display: flex; align-items: center; justify-content: center; gap: 15px; margin: 25px 0; flex-wrap: wrap; }
-                .fbox { background: #f0f4ff; border: 1.5px solid #1a4a8a; color: #1a4a8a; padding: 8px 14px; border-radius: 6px; text-align: center; font-weight: 600; }
-        .arrow { font-size: 24px; color: #718096; }
-        .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 20px 0; }
-                .card { background: #f5f8ff; border: 1px solid #c8d8f0; padding: 20px; border-radius: 8px; }
-        .terms-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-        .term-badge { background: #edf2f7; border: 1px solid #cbd5e0; padding: 4px 10px; border-radius: 15px; font-size: 0.9em; color: #2d3748; }
-                table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 14px; }
-                th { background: #1a4a8a; color: #fff; padding: 8px 12px; text-align: left; }
-                td { padding: 7px 12px; border-bottom: 1px solid #e0e0e0; vertical-align: top; }
-                tr:nth-child(even) td { background: #f5f8ff; }
-                code { background: #f0f4ff; padding: 1px 5px; border-radius: 3px; font-family: 'Courier New', monospace; font-size: 13px; color: #1a4a8a; }
-        pre { background: #1a202c; color: #a0aec0; padding: 15px; border-radius: 8px; overflow-x: auto; font-family: 'Consolas', monospace; box-shadow: inset 0 2px 4px rgba(0,0,0,0.5); }
-                .svg-container { text-align: center; margin: 30px 0; background: #f8fbff; padding: 20px; border: 1px solid #d8e3f4; border-radius: 8px; }
-        .svg-container svg { max-width: 100%; height: auto; }
-                .svg-caption { font-size: 0.9em; color: #53698f; margin-top: 10px; font-style: italic; }
-                .term-list dt { font-weight: bold; color: #1a4a8a; margin-top: 10px; }
-        .term-list dd { margin-left: 20px; margin-bottom: 10px; }
-
-                .terms-grid {
-                    display: grid;
-                    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-                    gap: 12px;
-                    margin-top: 12px;
-                }
-                .term-item {
-                    background: #ffffff;
-                    border: 1px solid #d4e1f5;
-                    border-radius: 10px;
-                    padding: 12px 14px;
-                    box-shadow: 0 1px 4px rgba(26, 74, 138, 0.08);
-                }
-                .term-item h5 {
-                    font-size: 14px;
-                    color: #1a4a8a;
-                    margin-bottom: 6px;
-                }
-                .term-item p {
-                    margin: 0;
-                    font-size: 13px;
-                    line-height: 1.6;
-                    text-align: left;
-                }
-                .term-meta {
-                    display: block;
-                    margin-top: 4px;
-                }
-                .term-meta strong {
-                    color: #1a4a8a;
-                    font-weight: 700;
-                }
-                .term-symbol {
-                    display: inline-flex;
-                    align-items: center;
-                    justify-content: center;
-                    min-width: 42px;
-                    height: 28px;
-                    margin-top: 8px;
-                    padding: 0 10px;
-                    border-radius: 8px;
-                    border: 1px solid #b9cdea;
-                    background: #eef4ff;
-                    color: #173627;
-                    font-family: 'Courier New', monospace;
-                    font-size: 15px;
-                    font-weight: 700;
-                    letter-spacing: 0.01em;
-                }
-
-                @media (max-width: 820px) {
-                        .topbar-inner { align-items: flex-start; flex-wrap: wrap; }
-                        .nav-toggle { display: inline-flex; }
-                        .nav-links { display: none; width: 100%; padding: 10px 0 4px; flex-direction: column; align-items: stretch; gap: 6px; }
-                        .topbar.is-open .nav-links { display: flex; }
-                        .topbar.is-open .nav-toggle span { transform: rotate(45deg); }
-                        .topbar.is-open .nav-toggle span::before { top: 0; transform: rotate(0deg); opacity: 0; }
-                        .topbar.is-open .nav-toggle span::after { top: 0; transform: rotate(-90deg); }
-                        .nav-links a, .nav-item > a { padding: 12px 14px; border-radius: 16px; background: rgba(255, 255, 255, 0.72); border: 1px solid rgba(31, 36, 31, 0.12); }
-                        .nav-item { flex-direction: column; align-items: stretch; }
-                        .nav-dropdown { position: static; border: none; box-shadow: none; background: rgba(37, 83, 59, 0.04); display: none; }
-                        .page { margin: 16px auto 24px; padding: 24px 20px; }
-                        .grid2 { grid-template-columns: 1fr; }
-                }
-    .podcast-wrap { position: fixed; left: calc(50% + 472px); top: 50%; transform: translateY(-50%); z-index: 80; width: 58px; height: 520px; margin: 0; display: flex; align-items: center; justify-content: center; background: rgba(255,253,248,0.96); border: 1px solid rgba(31,36,31,0.16); border-radius: 999px; box-shadow: 0 12px 34px rgba(0,0,0,0.18); }
-.podcast-label { display: none; }
-.podcast-toggle { display: none; }
-.podcast-player { width: 480px; height: 38px; transform: rotate(90deg); transform-origin: center; flex: 0 0 auto; }
-@media (max-width: 1120px) { .podcast-wrap { left: auto; right: 8px; } }
-@media (max-width: 760px) { .podcast-toggle { position: fixed; right: 14px; bottom: 14px; z-index: 82; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border: 0; border-radius: 999px; background: #1a4a8a; color: #fff; font-family: Arial, sans-serif; font-size: 13px; font-weight: 800; box-shadow: 0 10px 28px rgba(0,0,0,0.22); cursor: pointer; } .podcast-wrap { display: none; left: 12px; right: 12px; bottom: 72px; top: auto; transform: none; width: auto; height: auto; min-height: 54px; border-radius: 14px; padding: 8px 10px; } .podcast-wrap.is-open { display: flex; } .podcast-label { display: none; } .podcast-player { width: 100%; max-width: 520px; transform: none; } }
-</style>
+<link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../shared/site.css">
 </head>
 <body>
 
 <header class="topbar" id="topbar">
-    <div class="topbar-inner">
-        <a class="brand" href="../index.html" aria-label="Hlavní stránka">
-            <strong>Státnicové otázky</strong>
-            <span>README a přehled vypracovaných HTML otázek</span>
-        </a>
-        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Otevřít menu" id="navToggle">
-            <span aria-hidden="true"></span>
-        </button>
-        <nav class="nav-links" id="site-nav">
-            <a href="../index.html">Main</a>
-            <a href="../index.html#otazky">Otázky</a>
-
-            <div class="nav-item" id="nav-rs">
-                <a href="../index.html#rs">RS (1–7) <span class="nav-chevron">▼</span></a>
-                <div class="nav-dropdown">
-                    <a href="../RS/1_RS_synteza_spojitech_regulacnich_obvodu.html">1. Syntéza spojitých regulačních...</a>
-                    <a href="../RS/2_RS_prakticke_aspekty_pid_regulatoru.html">2. Praktické aspekty PID...</a>
-                    <a href="../RS/3_RS_stavova_regulace.html">3. Stavová regulace</a>
-                    <a href="../RS/4_RS_rozvetvene_a_vicerozmerne_regulacni_obvody.html">4. Rozvětvené a vícerozměrné...</a>
-                    <a href="../RS/5_RS_synteza_nelinearnich_r_o.html">5. Syntéza nelineárních...</a>
-                    <a href="../RS/6_RS_staticka_optimalizace.html">6. Statická optimalizace</a>
-                    <a href="../RS/7_RS_dynamicka_optimalizace.html">7. Dynamická optimalizace</a>
-                </div>
-            </div>
-
-            <div class="nav-item" id="nav-pmzs">
-                <a href="../index.html#pmzs">PMZS (8–14) <span class="nav-chevron">▼</span></a>
-                <div class="nav-dropdown">
-                    <a href="../PMZS/8_statnice_okenni_funkce.html">8. Váhové okenní funkce</a>
-                    <a href="../PMZS/9_statnice_frekvencni.html">9. Analýzy diskrétního signálu</a>
-                    <a href="../PMZS/10_frekvencni_spektra_modulace.html">10. Frekvenční spektra...</a>
-                    <a href="../PMZS/11_Amplitudové analogové modulace, úhlové analogové modulace.html">11. Amplitudové modulace...</a>
-                    <a href="../PMZS/12_Systémy pro zpracování signálu.html">12. Systémy pro zpracování...</a>
-                    <a href="../PMZS/13_prevody_PCM_PAM_PWM_PPM_PNM.html">13. Převod analogové...</a>
-                    <a href="../PMZS/14_Digitální modulace signálu.html">14. Digitální modulace</a>
-                </div>
-            </div>
-
-            <div class="nav-item" id="nav-ms">
-                <a href="../index.html#ms">MS (15–20) <span class="nav-chevron">▼</span></a>
-                <div class="nav-dropdown">
-                    <a href="../MS/15_Obecné vlastnosti měřicího informačního systému.html">15. Vlastnosti měřicího systému</a>
-                    <a href="../MS/16_priciny_vzniku_chyb_v_mericich_informacnich_systemech.html">16. Příčiny chyb...</a>
-                    <a href="../MS/17_Statistické_parametry_měřícího_signálu.html">17. Statistické parametry...</a>
-                    <a href="../MS/18_Statické_a_dynamické_vlastnosti_MIS.html">18. Statické a dynamické...</a>
-                    <a href="../MS/19_Přehled základních typů drátových a bezdrátový.html">19. Drátové a bezdrátové...</a>
-                    <a href="../MS/20_EMC.html">20. EMC a kvalita signálu</a>
-                </div>
-            </div>
-
-            <div class="nav-item" id="nav-paisr">
-                <a href="../index.html#paisr">PaISR <span class="nav-chevron">▼</span></a>
-                <div class="nav-dropdown">
-                    <a href="statnice_freertos.html">FreeRTOS</a>
-                    <a href="SW_Engineering.html">SWI</a>
-                    <a href="mobilni_platformy_statnice.html">Android</a>
-                </div>
-            </div>
-        </nav>
-    </div>
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html" aria-label="Hlavní stránka">
+      <strong>Státnicové otázky</strong>
+      <span>README a přehled vypracovaných HTML otázek</span>
+    </a>
+  </div>
 </header>
 
 <div class="page">
@@ -292,7 +23,7 @@
 <h1>Softwarové inženýrství</h1>
 <p class="subtitle">Vypracovaná státnicová otázka · Řídicí a informační systémy 2026 · PaISR</p>
 
-<button class="podcast-toggle" type="button" aria-label="Podcast" onclick="var p=this.nextElementSibling;if(p){p.classList.toggle('is-open');this.textContent=p.classList.contains('is-open')?'X':'▶';}">▶</button><div class="podcast-wrap"><span class="podcast-label">Podcast</span><audio class="podcast-player" controls preload="none" src="../podcast/Softwarov%C3%A9%20in%C5%BEen%C3%BDrstv%C3%AD.m4a">Váš prohlížeč nepodporuje audio přehrávač.</audio></div>
+<div class="podcast"><span class="podcast-label">Podcast</span><audio controls preload="none" src="../podcast/Softwarov%C3%A9%20in%C5%BEen%C3%BDrstv%C3%AD.m4a">Váš prohlížeč nepodporuje audio přehrávač.</audio></div>
 
 <h2>1. Úvod do softwarového inženýrství</h2>
 <div class="def">
@@ -301,7 +32,7 @@
 <p>Hlavním cílem této disciplíny je vytvořit vysoce kvalitní software v přesně vymezeném čase a v rámci stanoveného rozpočtu. Úspěch rozsáhlých projektů závisí na mnoha faktorech mimo pouhé psaní kódu. Důležitá je podrobná dokumentace, transparentní komunikace, precizní řízení změn a samozřejmě týmová spolupráce. Vývojový proces obvykle vyžaduje součinnost různých rolí, mezi které patří analytik, architekt, vývojář, tester, projektový manažer, DevOps specialista, a samozřejmě zákazník i koncový uživatel.</p>
 
 <div class="svg-container">
-    <svg width="600" height="250" viewBox="0 0 600 250" xmlns="http://www.w3.org/2000/svg">
+    <svg viewBox="0 0 600 250" xmlns="http://www.w3.org/2000/svg" style="--w:600px">
         <rect x="200" y="90" width="200" height="70" rx="10" fill="#3182ce" />
         <text x="300" y="130" font-family="Arial" font-size="16" font-weight="bold" fill="white" text-anchor="middle">Softwarový Projekt</text>
         
@@ -358,7 +89,7 @@
 </div>
 
 <div class="svg-container">
-    <svg width="700" height="300" viewBox="0 0 700 300" xmlns="http://www.w3.org/2000/svg">
+    <svg viewBox="0 0 700 300" xmlns="http://www.w3.org/2000/svg" style="--w:700px">
         <rect x="250" y="20" width="200" height="50" rx="5" fill="#4a5568" />
         <text x="350" y="50" font-family="Arial" font-size="14" font-weight="bold" fill="white" text-anchor="middle">Softwarové požadavky</text>
         
@@ -395,7 +126,7 @@
 <p>Kompletní SRS dokument obsahuje detailní účel a cíle systému, rozsáhlý popis koncových uživatelů a aktérů. Nezbytnou součástí jsou roztříděné funkční i nefunkční požadavky, Use Case scénáře, datový model, systémová omezení a předpoklady. Rovněž specifikuje požadavky na rozhraní a jasně stanovitelná, testovatelná akceptační kritéria. Tento obsáhlý dokument často slouží jako formální dohoda či kontrakt mezi zákazníkem a vývojovým týmem a tvoří základ pro veškerý následný návrh, samotnou implementaci a závěrečné testování.</p>
 
 <div class="svg-container">
-    <svg width="600" height="220" viewBox="0 0 600 220" xmlns="http://www.w3.org/2000/svg">
+    <svg viewBox="0 0 600 220" xmlns="http://www.w3.org/2000/svg" style="--w:600px">
         <rect x="200" y="20" width="200" height="180" rx="5" fill="#f7fafc" stroke="#cbd5e0" stroke-width="2"/>
         <text x="300" y="50" font-family="Arial" font-size="16" font-weight="bold" text-anchor="middle" fill="#2d3748">SRS Dokument</text>
         <line x1="220" y1="65" x2="380" y2="65" stroke="#a0aec0" stroke-width="1"/>
@@ -406,12 +137,12 @@
         <text x="220" y="190" font-family="Arial" font-size="12" fill="#4a5568">5. Akceptační kritéria</text>
         
         <path d="M 120 110 L 190 110" fill="none" stroke="#3182ce" stroke-width="3" marker-end="url(#arrow)"/>
-        <text x="100" y="105" font-family="Arial" font-size="12" font-weight="bold" fill="#3182ce" text-anchor="middle">Analýza</text>
+        <text x="84" y="114" font-family="Arial" font-size="12" font-weight="bold" fill="#276aad" text-anchor="middle">Analýza</text>
         
         <path d="M 410 110 L 480 110" fill="none" stroke="#dd6b20" stroke-width="3" marker-end="url(#arrow)"/>
-        <text x="500" y="90" font-family="Arial" font-size="12" font-weight="bold" fill="#dd6b20" text-anchor="middle">Návrh</text>
-        <text x="500" y="110" font-family="Arial" font-size="12" font-weight="bold" fill="#dd6b20" text-anchor="middle">Implementace</text>
-        <text x="500" y="130" font-family="Arial" font-size="12" font-weight="bold" fill="#dd6b20" text-anchor="middle">Testování</text>
+        <text x="540" y="90" font-family="Arial" font-size="12" font-weight="bold" fill="#b4500f" text-anchor="middle">Návrh</text>
+        <text x="540" y="110" font-family="Arial" font-size="12" font-weight="bold" fill="#b4500f" text-anchor="middle">Implementace</text>
+        <text x="540" y="130" font-family="Arial" font-size="12" font-weight="bold" fill="#b4500f" text-anchor="middle">Testování</text>
     </svg>
     <div class="svg-caption">Obrázek 3.1: Struktura SRS dokumentu a jeho pozice mezi analýzou a následnými fázemi.</div>
 </div>
@@ -423,12 +154,12 @@
 <p>Hlavním přínosem modelování je efektivní komunikace v rámci týmu i se zákazníkem a detailní dokumentace navrženého řešení. Zásadním způsobem pomáhá odhalit závažné chyby v návrhu dříve, než by jejich oprava byla nákladná. Pomocí modelovacích jazyků (zejména UML) můžeme na systém nahlížet z různých úhlů prostřednictvím pohledů, jakými jsou strukturální, behaviorální, interakční nebo časový pohled. Využívá se kontinuálně během analytické fáze i fáze návrhu.</p>
 
 <div class="svg-container">
-    <svg width="500" height="200" viewBox="0 0 500 200" xmlns="http://www.w3.org/2000/svg">
+    <svg viewBox="0 0 500 200" xmlns="http://www.w3.org/2000/svg" style="--w:450px">
         <circle cx="100" cy="100" r="60" fill="#e2e8f0" stroke="#718096" stroke-width="2" stroke-dasharray="5,5"/>
         <text x="100" y="105" font-family="Arial" font-size="14" font-weight="bold" text-anchor="middle">Složitá Realita</text>
         
         <path d="M 180 100 C 210 50, 290 50, 320 100" fill="none" stroke="#3182ce" stroke-width="3" marker-end="url(#arrow)"/>
-        <text x="250" y="60" font-family="Arial" font-size="12" font-style="italic" fill="#3182ce" text-anchor="middle">Proces Abstrakce</text>
+        <text x="250" y="60" font-family="Arial" font-size="12" font-style="italic" fill="#276aad" text-anchor="middle">Proces Abstrakce</text>
 
         <rect x="340" y="50" width="120" height="100" rx="8" fill="#bee3f8" stroke="#2b6cb0" stroke-width="2"/>
         <text x="400" y="105" font-family="Arial" font-size="14" font-weight="bold" text-anchor="middle">UML Model</text>
@@ -476,7 +207,7 @@
 </table>
 
 <div class="svg-container">
-    <svg width="700" height="250" viewBox="0 0 700 250" xmlns="http://www.w3.org/2000/svg">
+    <svg viewBox="0 0 700 250" xmlns="http://www.w3.org/2000/svg" style="--w:610px">
         <text x="150" y="30" font-family="Arial" font-size="16" font-weight="bold" text-anchor="middle">Vodopádový model</text>
         <rect x="50" y="50" width="100" height="30" fill="#3182ce" />
         <rect x="100" y="80" width="100" height="30" fill="#2b6cb0" />
@@ -503,18 +234,18 @@
 <p>Základní vizí tohoto principu je, že strukturovaný přístup přísně rozkládá systém na autonomní funkce a procesy. Je naprosto stěžejní, že u těchto metod jsou zpracovávaná data a manipulující funkce vždy koncepčně oddělené. K tomu se využívají návrhové modely jako DFD (Data Flow Diagram) pro definici toku dat a ER diagram (Entity-Relationship) definující datová úložiště, entity, jejich atributy a relace včetně postupů normalizace. Tento styl je obzvláště vhodný pro precizní popis toků dat a návrh databázových struktur a typicky se implementuje v jazycích podporujících procedurální přístup (např. C pro programování STM32 mikrokontrolérů).</p>
 
 <div class="svg-container">
-    <svg width="600" height="200" viewBox="0 0 600 200" xmlns="http://www.w3.org/2000/svg">
+    <svg viewBox="0 0 600 200" xmlns="http://www.w3.org/2000/svg" style="--w:630px">
         <circle cx="100" cy="100" r="40" fill="#fff" stroke="#333" stroke-width="2"/>
         <text x="100" y="105" font-family="Arial" font-size="12" text-anchor="middle">Senzor</text>
         
         <path d="M 140 100 L 250 100" fill="none" stroke="#3182ce" stroke-width="2" marker-end="url(#arrow)"/>
-        <text x="195" y="90" font-family="Arial" font-size="10" fill="#3182ce" text-anchor="middle">Raw Data</text>
+        <text x="195" y="90" font-family="Arial" font-size="10" fill="#276aad" text-anchor="middle">Raw Data</text>
 
         <rect x="260" y="70" width="80" height="60" rx="10" fill="#e2e8f0" stroke="#333" stroke-width="2"/>
         <text x="300" y="105" font-family="Arial" font-size="12" text-anchor="middle">Zpracování</text>
 
         <path d="M 340 100 L 450 100" fill="none" stroke="#3182ce" stroke-width="2" marker-end="url(#arrow)"/>
-        <text x="395" y="90" font-family="Arial" font-size="10" fill="#3182ce" text-anchor="middle">Výsledek</text>
+        <text x="395" y="90" font-family="Arial" font-size="10" fill="#276aad" text-anchor="middle">Výsledek</text>
 
         <line x1="460" y1="80" x2="550" y2="80" stroke="#333" stroke-width="2"/>
         <line x1="460" y1="120" x2="550" y2="120" stroke="#333" stroke-width="2"/>
@@ -539,7 +270,7 @@
 </div>
 
 <div class="svg-container">
-    <svg width="600" height="250" viewBox="0 0 600 250" xmlns="http://www.w3.org/2000/svg">
+    <svg viewBox="0 0 600 250" xmlns="http://www.w3.org/2000/svg" style="--w:540px">
         <rect x="200" y="20" width="200" height="80" rx="0" fill="#fff" stroke="#333" stroke-width="2"/>
         <text x="300" y="40" font-family="Arial" font-weight="bold" font-size="14" text-anchor="middle">«Třída Šablona»</text>
         <text x="300" y="60" font-family="Arial" font-size="14" font-weight="bold" text-anchor="middle">Displej</text>
@@ -572,7 +303,7 @@
 
 <div class="card">
     <h4>Důležité pojmy:</h4>
-    <dl style="margin-top:10px;">
+    <dl>
         <dt><strong>třída</strong></dt>
         <dd>Co to je: Šablona definující vlastnosti a chování (atributy a metody). K čemu se používá: Modelování konceptů domény a tvorba objektů. Jak se vyznačuje: Obsahuje seznam atributů a metod a obvykle má jméno v nominativu.</dd>
 
@@ -612,14 +343,14 @@
         <dt><strong>rozhraní</strong></dt>
         <dd>Co to je: Sada metod bez implementace definovaná jako smlouva. K čemu se používá: Odtržení specifikace od implementace a podpora polymorfismu. Jak se vyznačuje: Stereo type &lt;&lt;interface&gt;&gt; a pouze signatury metod.</dd>
     </dl>
-    <ul style="margin-top: 10px; font-size: 0.95em;">
+    <ul>
         <li><strong>Viditelnost:</strong> public (<code>+</code>), private (<code>-</code>), protected (<code>#</code>), package (<code>~</code>)</li>
         <li><strong>Multiplicita:</strong> <code>1</code>, <code>0..1</code>, <code>0..*</code>, <code>1..*</code>, <code>*</code></li>
     </ul>
 </div>
 
 <div class="svg-container">
-    <svg width="500" height="220" viewBox="0 0 500 220" xmlns="http://www.w3.org/2000/svg">
+    <svg viewBox="0 0 500 220" xmlns="http://www.w3.org/2000/svg" style="--w:500px">
         <rect x="50" y="30" width="140" height="110" fill="#fff" stroke="#333" stroke-width="2"/>
         <text x="120" y="50" font-family="Arial" font-weight="bold" font-size="14" text-anchor="middle">3DTiskarna</text>
         <line x1="50" y1="60" x2="190" y2="60" stroke="#333"/>
@@ -647,9 +378,9 @@
 
 <h4>Use Case diagram</h4>
 <p>Vysoce srozumitelný model pro zákazníky, který ukazuje interakci (vnější pohled) mezi uživateli (aktéry) a funkcionalitami systému.</p>
-<div class="card" style="margin-bottom: 20px;">
+<div class="card">
     <strong>Důležité pojmy (Use Case):</strong>
-    <dl style="margin-top:10px;">
+    <dl>
         <dt><strong>aktér</strong></dt>
         <dd>Co to je: Externí entita (uživatel nebo systém) interagující se systémem. K čemu se používá: Identifikace rolí, které využívají funkcionalitu. Jak se vyznačuje: Zobrazen jako postavička (stickman) v diagramech.</dd>
 
@@ -680,7 +411,7 @@
 </div>
 
 <div class="svg-container">
-    <svg width="400" height="200" viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
+    <svg viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg" style="--w:400px">
         <circle cx="50" cy="100" r="15" fill="none" stroke="#333" stroke-width="2"/>
         <line x1="50" y1="115" x2="50" y2="150" stroke="#333" stroke-width="2"/>
         <line x1="50" y1="125" x2="30" y2="140" stroke="#333" stroke-width="2"/>
@@ -690,7 +421,7 @@
         <text x="50" y="195" font-family="Arial" font-size="12" text-anchor="middle">Uživatel</text>
         
         <rect x="150" y="20" width="200" height="160" fill="none" stroke="#3182ce" stroke-width="2" stroke-dasharray="5,5"/>
-        <text x="250" y="40" font-family="Arial" font-size="12" fill="#3182ce" text-anchor="middle">Systém Orca Slicer</text>
+        <text x="250" y="40" font-family="Arial" font-size="12" fill="#276aad" text-anchor="middle">Systém Orca Slicer</text>
         
         <ellipse cx="250" cy="80" rx="80" ry="25" fill="#e2e8f0" stroke="#333"/>
         <text x="250" y="85" font-family="Arial" font-size="12" text-anchor="middle">Spustit kalibraci tiskárny</text>
@@ -706,9 +437,9 @@
 
 <h4>Activity diagram</h4>
 <p>Algoritmický pohled představující tok činností, procesů (workflow) či interní logiky a matematických postupů. Podobá se klasickému vývojovému diagramu včetně možností paralelního zpracování.</p>
-<div class="card" style="margin-bottom: 20px;">
+<div class="card">
     <strong>Důležité pojmy (Activity):</strong>
-    <dl style="margin-top:10px;">
+    <dl>
         <dt><strong>aktivita</strong></dt>
         <dd>Co to je: Základní krok nebo činnost v procesu. K čemu se používá: Reprezentuje provedení určité práce. Jak se vyznačuje: Blok nebo obdélník v diagramu s popisem akce.</dd>
 
@@ -745,26 +476,26 @@
 </div>
 
 <div class="svg-container">
-    <svg width="600" height="300" viewBox="0 0 600 300" xmlns="http://www.w3.org/2000/svg">
+    <svg viewBox="0 0 600 300" xmlns="http://www.w3.org/2000/svg" style="--w:630px">
         <circle cx="50" cy="150" r="12" fill="#333"/>
         <path d="M 62 150 L 100 150" fill="none" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
         
         <rect x="100" y="130" width="100" height="40" rx="10" fill="#e2e8f0" stroke="#333" stroke-width="2"/>
-        <text x="150" y="155" font-family="Arial" font-size="12" text-anchor="middle">Načtení 3D modelu</text>
+        <text x="150" y="147" font-family="Arial" font-size="12" text-anchor="middle"><tspan x="150">Načtení</tspan> <tspan x="150" dy="1.2em">3D modelu</tspan></text>
         <path d="M 200 150 L 240 150" fill="none" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
 
         <polygon points="260,130 280,150 260,170 240,150" fill="#fff" stroke="#333" stroke-width="2"/>
         <text x="260" y="120" font-family="Arial" font-size="10" text-anchor="middle">Je model v pořádku?</text>
 
         <path d="M 260 170 L 260 220 L 320 220" fill="none" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
-        <text x="275" y="210" font-family="Arial" font-size="10" fill="#e53e3e">[Ne]</text>
+        <text x="275" y="210" font-family="Arial" font-size="10" fill="#c92f2f">[Ne]</text>
         <rect x="320" y="200" width="100" height="40" rx="10" fill="#fff5f5" stroke="#e53e3e" stroke-width="2"/>
-        <text x="370" y="225" font-family="Arial" font-size="12" text-anchor="middle">Zobrazit chybovou hlášku</text>
+        <text x="370" y="217" font-family="Arial" font-size="12" text-anchor="middle"><tspan x="370">Zobrazit</tspan> <tspan x="370" dy="1.2em">chybovou hlášku</tspan></text>
 
         <path d="M 280 150 L 320 150" fill="none" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
-        <text x="295" y="140" font-family="Arial" font-size="10" fill="#38a169">[Ano]</text>
+        <text x="290" y="140" font-family="Arial" font-size="10" fill="#25794b">[Ano]</text>
 
-        <rect x="320" y="80" width="5" height="140" fill="#333"/>
+        <rect x="320" y="80" width="5" height="92" fill="#333"/>
         
         <path d="M 325 100 L 360 100" fill="none" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
         <rect x="360" y="80" width="100" height="40" rx="10" fill="#e2e8f0" stroke="#333" stroke-width="2"/>
@@ -772,7 +503,7 @@
 
         <path d="M 325 150 L 360 150" fill="none" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
         <rect x="360" y="130" width="100" height="40" rx="10" fill="#e2e8f0" stroke="#333" stroke-width="2"/>
-        <text x="410" y="155" font-family="Arial" font-size="12" text-anchor="middle">Výpočet času tisku</text>
+        <text x="410" y="147" font-family="Arial" font-size="12" text-anchor="middle"><tspan x="410">Výpočet</tspan> <tspan x="410" dy="1.2em">času tisku</tspan></text>
 
         <path d="M 460 100 L 495 100" fill="none" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
         <path d="M 460 150 L 495 150" fill="none" stroke="#333" stroke-width="2" marker-end="url(#arrow)"/>
@@ -797,9 +528,9 @@
 <h3>8.3 Interakční diagramy (Sequence diagram)</h3>
 <p>Interakční diagramy se úzce zaměřují na toky zpráv a pořadí volání mezi objekty. Výkladní skříní je <strong>Sequence diagram (Sekvenční diagram)</strong>. Jeho účelem je podrobně zaznamenat chronologickou komunikaci instancí objektů v postupném běhu času. Vertikální osa určuje plynoucí čas, horizontální předávání zpráv mezi takzvanými lifelines (čarami života) jednotlivých objektů.</p>
 
-<div class="card" style="margin-bottom: 20px;">
+<div class="card">
     <strong>Důležité pojmy (Sequence):</strong>
-    <dl style="margin-top:10px;">
+    <dl>
         <dt><strong>účastník</strong></dt>
         <dd>Co to je: Entita (uživatel nebo systém), která iniciuje interakce. K čemu se používá: Vymezení rolí v sekvenci zpráv. Jak se vyznačuje: Zobrazen jako stickman nebo název účastníka nahoře.</dd>
 
@@ -845,7 +576,7 @@
 </div>
 
 <div class="svg-container">
-    <svg width="500" height="250" viewBox="0 0 500 250" xmlns="http://www.w3.org/2000/svg">
+    <svg viewBox="0 0 500 250" xmlns="http://www.w3.org/2000/svg" style="--w:500px">
         <rect x="50" y="20" width="100" height="30" fill="#edf2f7" stroke="#333"/>
         <text x="100" y="40" font-family="Arial" font-size="12" text-anchor="middle">:MCU (STM32)</text>
         <line x1="100" y1="50" x2="100" y2="230" stroke="#333" stroke-dasharray="4,4"/>
@@ -874,9 +605,9 @@
 
 <h3>8.5 Stavové diagramy (State Machine diagram)</h3>
 <p>Ztvárňují stavy celého reaktivního bloku nebo jednoho složitého objektu (typické v řídicích logikách zařízení) a podněty, které vyvolají transformaci z jednoho stavu do nového.</p>
-<div class="card" style="margin-bottom: 20px;">
+<div class="card">
     <strong>Důležité pojmy (State Machine):</strong>
-    <dl style="margin-top:10px;">
+    <dl>
         <dt><strong>stav</strong></dt>
         <dd>Co to je: Jedna z možných konfigurací chování objektu v čase. K čemu se používá: Reprezentuje, jaký je aktuální stav systému nebo komponenty. Jak se vyznačuje: Označený blok v diagramu se jménem stavu.</dd>
 
@@ -907,7 +638,7 @@
 <p>Git umožňuje vývojářům (například v týmové spolupráci, kde figurují jména jako Vojta, Kuba a Roman) vytvářet oddělené větve (<code>branch</code>) pro bezpečný a nezávislý vývoj různých funkcionalit. Uložený otisk provedených změn se nazývá <code>commit</code>. Po finalizaci práce v oddělené větvi dochází ke sloučení (<code>merge</code>) s hlavní větví. Pokud dojde k situaci, že více členů týmu upraví identický řádek kódu, systém nedokáže situaci vyhodnotit a ohlásí nebezpečnou kolizi, neboli <code>konflikt</code>. Ke značení vydaných verzí (např. tagování releasů) se využívá <strong>sémantické verzování</strong> mající striktní formát <code>MAJOR.MINOR.PATCH</code>.</p>
 
 <div class="svg-container">
-    <svg width="600" height="150" viewBox="0 0 600 150" xmlns="http://www.w3.org/2000/svg">
+    <svg viewBox="0 0 600 160" xmlns="http://www.w3.org/2000/svg" style="--w:600px">
         <circle cx="100" cy="50" r="10" fill="#3182ce" />
         <line x1="110" y1="50" x2="290" y2="50" stroke="#3182ce" stroke-width="4"/>
         <circle cx="300" cy="50" r="10" fill="#3182ce" />
@@ -920,9 +651,9 @@
         <line x1="210" y1="120" x2="390" y2="120" stroke="#dd6b20" stroke-width="4"/>
         <circle cx="400" cy="120" r="10" fill="#dd6b20" />
         <path d="M 400 120 Q 450 120 500 50" fill="none" stroke="#dd6b20" stroke-width="4"/>
-        <text x="140" y="135" font-family="Arial" font-weight="bold" font-size="12">Feature: generovani_navigace</text>
+        <text x="215" y="150" font-family="Arial" font-weight="bold" font-size="12" text-anchor="start">Feature: generovani_navigace</text>
         
-        <text x="500" y="30" font-family="Arial" font-size="12" font-style="italic" fill="#e53e3e">Merge point</text>
+        <text x="500" y="30" font-family="Arial" font-size="12" font-style="italic" fill="#c92f2f">Merge point</text>
     </svg>
     <div class="svg-caption">Obrázek 9.1: Zobrazení základního Git flow - oddělení pracovní větve od hlavní a následné sloučení (merge).</div>
 </div>
@@ -932,9 +663,9 @@
     Testování zajišťuje proces pečlivého ověření funkčnosti i nefunkčních vlastností systému za účelem identifikace chyb (bugů/defektů) a potvrzení shody se zadanými požadavky. Testování probíhá prostřednictvím předem koncipovaných testovacích scénářů nad připravenými testovacími daty (srovnáván očekávaný a skutečný výsledek).
 </div>
 
-<div class="card" style="margin-bottom: 20px;">
+<div class="card">
     <strong>Důležité pojmy:</strong>
-    <dl style="margin-top:10px;">
+    <dl>
         <dt><strong>testování</strong></dt>
         <dd>Co to je: Systémový proces ověřování chování systému proti požadavkům. K čemu se používá: Odhalení chyb a potvrzení shody se specifikací. Jak se vyznačuje: Sada testovacích případů a protokolů výsledků.</dd>
 
@@ -1006,7 +737,7 @@
 </div>
 
 <div class="svg-container">
-    <svg width="400" height="250" viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg">
+    <svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg" style="--w:310px">
         <polygon points="200,30 300,100 100,100" fill="#e53e3e" stroke="#fff" stroke-width="2"/>
         <text x="200" y="85" font-family="Arial" font-weight="bold" font-size="14" fill="white" text-anchor="middle">UI / E2E</text>
 
@@ -1038,7 +769,7 @@
 </ul>
 
 <div class="svg-container">
-    <svg width="400" height="200" viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
+    <svg viewBox="20 20 410 160" xmlns="http://www.w3.org/2000/svg" style="--w:430px">
         <rect x="100" y="50" width="200" height="100" rx="0" fill="#fff" stroke="#333" stroke-width="2"/>
         <text x="200" y="70" font-family="Arial" font-weight="bold" font-size="14" text-anchor="middle">Singleton Class</text>
         <line x1="100" y1="80" x2="300" y2="80" stroke="#333"/>
@@ -1048,7 +779,7 @@
         <text x="110" y="145" font-family="Arial" font-size="12">+ getInstance(): Singleton</text>
         
         <path d="M 300 70 C 350 50, 350 130, 300 110" fill="none" stroke="#3182ce" stroke-width="2" marker-end="url(#arrow)"/>
-        <text x="360" y="95" font-family="Arial" font-size="10" font-weight="bold" fill="#3182ce" text-anchor="middle">return instance</text>
+        <text x="345" y="95" font-family="Arial" font-size="10" font-weight="bold" fill="#276aad" text-anchor="start">return instance</text>
     </svg>
     <div class="svg-caption">Obrázek 11.1: UML schéma návrhového vzoru Singleton garantující právě jednu instanci.</div>
 </div>
@@ -1065,7 +796,7 @@
 </div>
 
 <div class="svg-container">
-    <svg width="600" height="200" viewBox="0 0 600 200" xmlns="http://www.w3.org/2000/svg">
+    <svg viewBox="0 0 600 200" xmlns="http://www.w3.org/2000/svg" style="--w:630px">
         <rect x="50" y="60" width="100" height="80" rx="10" fill="#ebf8ff" stroke="#3182ce" stroke-width="2"/>
         <text x="100" y="105" font-family="Arial" font-size="14" font-weight="bold" text-anchor="middle">Klient (Web)</text>
         
@@ -1073,12 +804,12 @@
         <text x="250" y="70" font-family="Arial" font-size="12" fill="#2b6cb0" text-anchor="middle">HTTP GET /api/data</text>
         
         <path d="M 350 120 L 150 120" fill="none" stroke="#38a169" stroke-width="2" stroke-dasharray="4,4" marker-end="url(#arrow)"/>
-        <text x="250" y="140" font-family="Arial" font-size="12" fill="#38a169" text-anchor="middle">Response (JSON 200 OK)</text>
+        <text x="250" y="140" font-family="Arial" font-size="12" fill="#25794b" text-anchor="middle">Response (JSON 200 OK)</text>
 
         <rect x="350" y="60" width="100" height="80" rx="10" fill="#edf2f7" stroke="#4a5568" stroke-width="2"/>
         <text x="400" y="105" font-family="Arial" font-size="14" font-weight="bold" text-anchor="middle">REST Server</text>
         
-        <path d="M 450 100 L 520 100" fill="none" stroke="#4a5568" stroke-width="2"/>
+        <path d="M 450 100 L 490 100" fill="none" stroke="#4a5568" stroke-width="2"/>
         
         <path d="M 520 70 Q 550 70 550 100 Q 550 130 520 130 Q 490 130 490 100 Q 490 70 520 70" fill="none" stroke="#4a5568" stroke-width="2"/>
         <text x="520" y="105" font-family="Arial" font-size="10" text-anchor="middle">Databáze</text>
@@ -1195,7 +926,7 @@
     <dd>Společně s modelem časových závislostí a sekvenčním modelem spadá pod behaviorální specifikace chování. Ztvárňuje stavy celého reaktivního bloku nebo jednoho složitého objektu (typické v řídicích logikách zařízení) a podněty, které vyvolají transformaci z jednoho stavu do nového.</dd>
 </dl>
 
-<h2>16. Shrnutí ke státnici v bodech</h2>
+<h2 class="exam">16. Shrnutí ke státnici v bodech</h2>
 <div class="note">
     <ul>
         <li>Oblast Softwarového inženýrství zastřešuje celý proces vývoje od získání požadavků po údržbu, a nekoncentruje se pouze na pasivní psaní kódu.</li>
@@ -1211,7 +942,7 @@
 
 </div>
 
-<script defer src="../shared/navbar-inject.js"></script>
+<script defer src="../shared/site.js"></script>
 
 </body>
 </html>
