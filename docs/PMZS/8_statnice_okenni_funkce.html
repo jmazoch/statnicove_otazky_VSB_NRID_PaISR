@@ -200,10 +200,11 @@ NMgr. Řídicí a informační systémy 2026 · Zdroj: PMZS – Okenní funkce, 
 \[ ^{FR}P = \left\{|W_k|^2\right\} = \left\{\operatorname{Re}\{W_k\}^2 + \operatorname{Im}\{W_k\}^2\right\} \]
 </div>
 
-<p>Střední výkon signálu lze vypočítat ze spektra výkonu jako průměr všech složek:</p>
+<p>Střední výkon signálu lze vypočítat ze spektra výkonu (Parsevalova věta). Pro DFT definovanou výše, bez \(1/N\) v přímé transformaci, platí:</p>
 <div class="formula">
-\[ P = \frac{1}{N} \sum_{k=0}^{N-1} |W_k|^2 \]
+\[ P = \frac{1}{N^2} \sum_{k=0}^{N-1} |W_k|^2 \]
 </div>
+<p>Při normování \(1/N\) v přímé transformaci, kdy \(|W_k| = A/2\) jako v příkladu výše, je \(P = \sum_k |W_k|^2\). Pro \(A = 4\) vychází \(P = 2^2 + 2^2 = 8 = A^2/2\).</p>
 
 <div class="grid3">
   <div class="card">

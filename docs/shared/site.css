@@ -294,6 +294,7 @@ figcaption, .figcap, .diagram-label, .svg-caption, .caption { font-size: 14.5px;
 .hero .kicker { display: block; margin: 0 0 6px 4px; font-size: 16px; }
 .hero h1 { font-size: clamp(46px, 9vw, 116px); font-weight: 780; line-height: .98; letter-spacing: -.045em; }
 .hero .lead { max-width: 68ch; margin: 28px 0 0; font-size: 18px; color: var(--ink-2); }
+.hero .note { max-width: 68ch; margin: 24px 0 0; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 .button { background: var(--ink); min-height: 50px; padding: 0 24px; border-radius: 10px; transition: background-color .15s; }
 .button:hover { background: #2b3650; }

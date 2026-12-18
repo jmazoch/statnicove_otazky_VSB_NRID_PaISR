@@ -802,9 +802,9 @@ v(t) &amp;= \operatorname{Re}\{v_{\mathrm{zakladni}}(t)\cdot e^{j\omega_c t}\} &
 <tr><td>16-QAM</td><td>16</td><td>4</td><td>nižší symbolová rychlost, ale vyšší nároky na SNR</td></tr>
 <tr><td>64-QAM</td><td>64</td><td>6</td><td>ještě úspornější ve spektru, ale citlivější na šum</td></tr></table>
 <h3>Cosine-rolloff / raised-cosine filtr</h3>
-<p>Tvarování digitálního signálu v základním pásmu omezuje šířku pásma a potlačuje mezisymbolové rušení ISI. Ve skriptech je u OOK uveden vztah pro šířku frekvenčního propustného pásma při použití raised cosine-rolloff filtru:</p>
-<div class="eq">\[B=\tfrac{1}{2}\cdot(1+r)\cdot R\]</div>
-<p>Kde \(r\) je roll-off faktor v rozsahu 0 až 1 a \(R\) je přenosová rychlost. Čím menší \(r\), tím užší pásmo, ale tím náročnější je realizace filtru a citlivější časové vlastnosti.</p>
+<p>Tvarování digitálního signálu v základním pásmu omezuje šířku pásma a potlačuje mezisymbolové rušení ISI. Ve skriptech je u OOK uveden vztah pro šířku pásma při použití raised cosine-rolloff filtru. Vztah ze skript platí pro signál v základním pásmu, modulovaný (pásmový) signál zabírá dvojnásobek:</p>
+<div class="eq">\[B=\tfrac{1}{2}\cdot(1+r)\cdot D\]\[B_T=(1+r)\cdot D\]</div>
+<p>Kde \(B\) je šířka v základním pásmu, \(B_T\) v přeneseném pásmu, \(r\) je roll-off faktor v rozsahu 0 až 1 a \(D\) je symbolová rychlost. U dvoustavové OOK je rovna přenosové rychlosti \(R\), u \(M\)-stavové modulace je \(D = R/\log_2 M\). Čím menší \(r\), tím užší pásmo, ale tím náročnější je realizace filtru a citlivější časové vlastnosti.</p>
 <figure>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" role="img" aria-label="Posun spektra ze základního pásma do pásmového signálu" style="--w:760px">
 <rect x="0" y="0" width="760" height="380" fill="white"/>

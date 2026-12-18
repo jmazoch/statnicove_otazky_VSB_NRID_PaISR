@@ -208,7 +208,7 @@ NMgr. Řídicí a informační systémy 2026 · Podklady: PMZS – Frekvenční 
   <tr>
     <td><strong>Výkonové</strong> \(|W_k|^2\)</td>
     <td>\(P_k = |W_k|^2 = \operatorname{Re}\{W_k\}^2 + \operatorname{Im}\{W_k\}^2\)</td>
-    <td>Sudá funkce. Střední výkon: \(P = \frac{1}{N}\sum_k |W_k|^2\). Normalizační faktor závisí na konvenci DFT — vždy zkontroluj, zda je \(1/N\) v přímé nebo zpětné transformaci.</td>
+    <td>Sudá funkce. Střední výkon: \(P = \frac{1}{N^2}\sum_k |W_k|^2\) pro DFT definovanou výše. Normalizační faktor závisí na konvenci DFT — vždy zkontroluj, zda je \(1/N\) v přímé nebo zpětné transformaci; s \(1/N\) v přímé transformaci je \(P = \sum_k |W_k|^2\).</td>
   </tr>
 </table>
 
@@ -650,7 +650,7 @@ NMgr. Řídicí a informační systémy 2026 · Podklady: PMZS – Frekvenční 
 <div class="grid2">
   <div class="card">
     <h4>Proč průměrovat, ne sčítat?</h4>
-    <p>Sčítání by zdvojnásobilo amplitudu. Průměrování zachová původní amplitudové měřítko a odstraní nesouhlasné složky přítomné jen v jednom kanálu.</p>
+    <p>Sčítání by zdvojnásobilo amplitudu. Průměrování zachová původní amplitudové měřítko. Složky přítomné jen v jednom kanálu neodstraní, jen je zeslabí na polovinu (o 6 dB); úplně se vyruší jen složky, které jsou v kanálech v protifázi.</p>
   </div>
   <div class="card">
     <h4>Stejnosměrná složka při průměrování</h4>

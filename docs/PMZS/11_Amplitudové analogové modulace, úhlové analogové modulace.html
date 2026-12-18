@@ -62,7 +62,7 @@ DSB-SC, SSB-SC, QM, PM, FM). <br>
     <p>Při převodu do frekvenční oblasti získáváme <strong>komplexní spektrální funkci</strong>, kterou dále dělíme na:</p>
     <ul>
         <li><strong>Amplitudové spektrum \(|W_m(f)|\):</strong> Určuje velikost (amplitudu) jednotlivých frekvenčních složek.</li>
-        <li><strong>Fázové spektrum \(\Theta_m(f)\):</strong> Určuje fázové posuny jednotlivých frekvenčních složek (u AM je pro kladnou obálku nulové, u DSB-SC skáče o \(\pi\)).</li>
+        <li><strong>Fázové spektrum \(\Theta_m(f)\):</strong> Určuje fázové posuny jednotlivých frekvenčních složek (u AM i DSB-SC s kosinovým modulačním signálem je nulové; skok o \(\pi\) u DSB-SC nastává ve fázi \(\theta(t)\) v čase, ne ve fázovém spektru).</li>
         <li><strong>Výkonové spektrum \(|P_m(f)|\):</strong> Je úměrné druhé mocnině amplitudového spektra a ukazuje rozložení energie signálu.</li>
     </ul>
 
@@ -119,7 +119,7 @@ DSB-SC, SSB-SC, QM, PM, FM). <br>
     </div>
 
     <h3>2.1 Klasická Amplitudová modulace (AM)</h3>
-    <p>Komplexní obálka: \(g(t) = 1 + m(t)\). Ve spektru dominuje nosná vlna. Fázové spektrum u standardní AM bez zpoždění nabývá nulových hodnot (pokud nedojde k přemodulování).</p>
+    <p>Komplexní obálka: \(g(t) = 1 + m(t)\). Ve spektru dominuje nosná vlna. Fázové spektrum u standardní AM s kosinovým modulačním signálem bez zpoždění nabývá nulových hodnot. Přemodulování spektrum nemění, změní jen časový průběh: obálka \(|1+m(t)|\) se láme, fáze \(\theta(t)\) skáče o \(\pi\) a obálkový detektor signál zkreslí.</p>
     <div class="plot-container">
         <img id="time_am" alt="AM Časový průběh" style="--w:860px">
         <div class="plot-caption">Časový průběh AM. Červeně \(m(t)\) posunuté o \(+1\), modře VF signál. Osa x = čas t [s], Osa y = amplituda \(v(t)\).</div>
@@ -130,7 +130,7 @@ DSB-SC, SSB-SC, QM, PM, FM). <br>
     </div>
 
     <h3>2.2 DSB-SC (Double-Sideband Suppressed-Carrier)</h3>
-    <p>Komplexní obálka: \(g(t) = m(t)\). Nosná vlna chybí. Při průchodu nulu se fáze otočí o \(180^\circ\) (\(\pi\)), což se projeví i ve fázovém spektru.</p>
+    <p>Komplexní obálka: \(g(t) = m(t)\). Nosná vlna chybí. Při průchodu \(m(t)\) nulou se fáze \(\theta(t)\) v čase otočí o \(180^\circ\) (\(\pi\)). Ve fázovém spektru se to neprojeví, to je jen fázové spektrum \(m(t)\) posunuté k \(\pm f_c\).</p>
     <div class="plot-container">
         <img id="time_dsb" alt="DSB-SC Časový průběh" src="transmitted-audio-signal-dsb-sc.png" data-preserve="true" style="--w:720px">
         <div class="plot-caption">Časový průběh DSB-SC. Modře je signál, červeně obálka tvořená absolutní hodnotou \(|m(t)|\). V místě nuly dochází ke skoku fáze.</div>

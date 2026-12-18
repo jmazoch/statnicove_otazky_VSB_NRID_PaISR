@@ -475,9 +475,9 @@
   </div>
 
   <div class="eq">
-    <div class="label">Logaritmická bariéra, rovnice z podkladů</div>
+    <div class="label">Logaritmická bariéra, rovnice z podkladů (opravená)</div>
     \[
-      F(x)=f(x)-\frac{1}{\mu}\sum_{i=1}^{m}\ln\left(-g_i(x)\right),
+      F(x)=f(x)-\mu\sum_{i=1}^{m}\ln\left(-g_i(x)\right),
     \]
   </div>
 
@@ -488,14 +488,16 @@
   </div>
 
   <div class="eq">
-    <div class="label">Parametr bariéry a bariérový člen, rovnice z podkladů</div>
+    <div class="label">Parametr bariéry a bariérový člen, rovnice z podkladů (opravená)</div>
     \[
       \mu &gt; 0
     \]
     \[
-      -\frac{1}{\mu}\ln\left(-g_i(x)\right)
+      -\mu\ln\left(-g_i(x)\right)
     \]
   </div>
+
+  <div class="danger"><strong>Oprava podkladů:</strong> V podkladech je u bariéry \(\frac{1}{\mu}\). S ním by při snižování \(\mu\) váha bariéry rostla a řešení by se od hranice vzdalovalo. Proto je zde \(\mu\): při \(\mu \to 0^+\) váha bariéry klesá a řešení se blíží optimu na hranici přípustné oblasti.</div>
 
   <p>U logaritmické bariéry musí platit \(g_i(x)&lt;0\), protože logaritmus \(\ln(-g_i(x))\) je definovaný jen uvnitř přípustné oblasti. Když se řešení blíží k hranici \(g_i(x)\to 0^-\), bariérový člen roste k nekonečnu a algoritmus je odražen zpět dovnitř.</p>
 

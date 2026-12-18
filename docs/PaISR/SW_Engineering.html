@@ -323,7 +323,7 @@
         <dd>Co to je: Vztah mezi dvěma třídami vyjadřující propojení. K čemu se používá: Modelování vztahů typu "má" nebo "používá". Jak se vyznačuje: Čára mezi třídami s volitelnou multiplicitou.</dd>
 
         <dt><strong>dědičnost / generalizace</strong></dt>
-        <dd>Co to je: Mechanismus, kdy jedna třída (potomek) přebírá vlastnosti jiné (předek). K čemu se používá: Znovupoužitelnost a hierarchie typů. Jak se vyznačuje: Šipka s plnou hlavou směřující k rodiči.</dd>
+        <dd>Co to je: Mechanismus, kdy jedna třída (potomek) přebírá vlastnosti jiné (předek). K čemu se používá: Znovupoužitelnost a hierarchie typů. Jak se vyznačuje: Plná čára zakončená prázdným (nevyplněným) trojúhelníkem směřujícím k rodiči.</dd>
 
         <dt><strong>realizace rozhraní</strong></dt>
         <dd>Co to je: Implementace smlouvy definované rozhraním. K čemu se používá: Zaručuje, že třída poskytuje určité metody. Jak se vyznačuje: Pruhovaná čára se šipkou k rozhraní (stereo type &lt;&lt;interface&gt;&gt;).</dd>
@@ -550,7 +550,7 @@
         <dd>Co to je: Blokující volání, čeká se na dokončení. K čemu se používá: Modelování synchronní komunikace (např. metoda). Jak se vyznačuje: Plná šipka s plnou čarou.</dd>
 
         <dt><strong>asynchronní zpráva</strong></dt>
-        <dd>Co to je: Neblokující volání, odesílatel nečeká. K čemu se používá: Modelování událostí nebo zpracování na pozadí. Jak se vyznačuje: Šipka s pruhovanou linií nebo otevřenou šipkou.</dd>
+        <dd>Co to je: Neblokující volání, odesílatel nečeká. K čemu se používá: Modelování událostí nebo zpracování na pozadí. Jak se vyznačuje: Plná čára s otevřenou (nevyplněnou) šipkou. Přerušovaná čára značí návratovou zprávu.</dd>
 
         <dt><strong>návratová zpráva</strong></dt>
         <dd>Co to je: Odpověď volané metody s výsledkem. K čemu se používá: Indikuje návrat hodnoty nebo potvrzení. Jak se vyznačuje: Přerušovaná šipka zpět k volajícímu.</dd>
@@ -930,7 +930,7 @@
 <div class="note">
     <ul>
         <li>Oblast Softwarového inženýrství zastřešuje celý proces vývoje od získání požadavků po údržbu, a nekoncentruje se pouze na pasivní psaní kódu.</li>
-        <li>Tvorba SRS (Systémové specifikace) v analytické fázi zásadně redukuje chyby. Je nutno bezpečně rozeznat co systém dělá (analýza, funkční p.) od toho jak to dělá (návrh, nefunkční p.).</li>
+        <li>Tvorba SRS (Systémové specifikace) v analytické fázi zásadně redukuje chyby. Je nutno bezpečně rozeznat, co systém dělá (funkční p.) a jak dobře to dělá (nefunkční p.), což obojí patří do analýzy, od toho, jak se to realizuje (návrh).</li>
         <li>Životní cyklus (SDLC) tvoří linie: analýza, návrh, implementace, rozsáhlé testování, produkční nasazení a nejdražší údržba. Klasickým přechodem je změna od rigorózního vodopádového modelu k adaptivnímu agilnímu řízení.</li>
         <li>Vhodnost objektově orientovaného vývoje spočívá na pilířích jako je striktní zapouzdření, mnohotvárný polymorfismus, hierarchická dědičnost a silná abstrakce.</li>
         <li>Univerzální UML diagramy dělíme primárně na statické strukturální (Diagram tříd) a časové behaviorální (Diagram Případů užití, Diagram aktivit, Sekvenční předávání zpráv a Stavové/Časové vazby).</li>

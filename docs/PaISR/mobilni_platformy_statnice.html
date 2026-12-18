@@ -165,8 +165,8 @@
 <div class="lifecycle-seq">
 <ol>
   <li class="highlight">onPause()</li>
-  <li class="highlight">onSaveInstanceState() ← uložení stavu před zničením</li>
   <li class="highlight">onStop()</li>
+  <li class="highlight">onSaveInstanceState() ← uložení stavu před zničením (od Androidu 9 až po onStop, do Androidu 8 před ním)</li>
   <li class="highlight">onDestroy() ← aktivita je zničena!</li>
   <li class="highlight">onCreate() ← nová instance</li>
   <li class="highlight">onStart()</li>
@@ -372,7 +372,7 @@ manager.openCamera(cameraId, new CameraDevice.StateCallback() {
 <table>
   <tr><th>Typ</th><th>Princip</th><th>Použití</th></tr>
   <tr><td>Elektrodynamický</td><td>Membrána v magnetickém poli → indukuje napětí</td><td>Studiové mikrofony</td></tr>
-  <tr><td>Elektretový</td><td>Trvale nabitá folie → piezoelektrický efekt</td><td>Telefony, náhlavní soupravy</td></tr>
+  <tr><td>Elektretový</td><td>Kondenzátorový princip: trvale nabitá (elektretová) fólie nahrazuje polarizační napětí, zvuk mění kapacitu</td><td>Telefony, náhlavní soupravy</td></tr>
   <tr><td>Kondenzátorový</td><td>Variabilní kapacita mezi membránou a elektrodou</td><td>Studijní záznamy, měřicí mikrofony</td></tr>
   <tr><td>Piezoelektrický</td><td>Tlak → elektrické napětí</td><td>Průmyslové senzory vibrací</td></tr>
 </table>
@@ -590,7 +590,7 @@ if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
   <li><span class="pill">ART</span> načítá DEX bytecode, provádí JIT i AOT kompilaci, spravuje paměť přes garbage collector.</li>
   <li><span class="pill">API level</span> = číslo verze Androidu. Tři klíčová čísla: <code>minSdkVersion</code>, <code>targetSdkVersion</code>, <code>compileSdkVersion</code>.</li>
   <li><span class="pill">Životní cyklus</span> onCreate → onStart → onResume → onPause → onStop → onDestroy. onRestart při návratu z pozadí.</li>
-  <li><span class="pill">Rotace!</span> onPause → onSaveInstanceState → onStop → onDestroy → onCreate → onStart → onRestoreInstanceState → onResume. Toto pořadí se učitel ptá!</li>
+  <li><span class="pill">Rotace!</span> onPause → onStop → onSaveInstanceState → onDestroy → onCreate → onStart → onRestoreInstanceState → onResume (od Androidu 9; do Androidu 8 bylo onSaveInstanceState před onStop). Toto pořadí se učitel ptá!</li>
   <li><span class="pill">Kotlin</span> doporučený jazyk — null safety, coroutines, méně verbose než Java.</li>
   <li><span class="pill">Flutter</span> multiplatformní, Skia renderer, widgety, větší APK.</li>
   <li><span class="pill">Akcelerometr</span> zrychlení X/Y/Z, cítí gravitaci. Gyroskop úhlová rychlost. IMU = fúze obou přes Kalmanův filtr.</li>
@@ -609,7 +609,7 @@ if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
 <table>
   <tr><th>Špatně</th><th>Správně</th></tr>
   <tr><td>Android = Linux distribuce</td><td>Android je postaven na Linux kernelu, ale má vlastní runtime (ART), scheduler a systém aktivit</td></tr>
-  <tr><td>onSaveInstanceState() je jen na rotaci</td><td>Volá se vždy před onStop() — při jakémkoliv přerušení (příchozí hovor, jiná aplikace)</td></tr>
+  <tr><td>onSaveInstanceState() je jen na rotaci</td><td>Volá se při každém zastavení aktivity, kterou může systém později obnovit (rotace, příchozí hovor, přepnutí do jiné aplikace). Od Androidu 9 až po onStop(), dříve před ním. Při definitivním ukončení (finish()) se nevolá.</td></tr>
   <tr><td>SharedPreferences je bezpečné úložiště</td><td>SharedPreferences ukládá v plain textu — pro citlivá data nutno EncryptedSharedPreferences nebo KeyStore</td></tr>
   <tr><td>BLE má velkou propustnost jako WiFi</td><td>BLE má nízkou propustnost (~1 Mbps max), ale dostačující pro senzorová data</td></tr>
   <tr><td>MQTT QoS 0 je pro průmysl dostačující</td><td>Pro průmysl QoS 1 nebo 2 — garantované doručení zprávy</td></tr>
